@@ -82,7 +82,10 @@ begin
   perform set_config('request.jwt.claims', als_anna, true);
   if public.zet_pin('12a4') <> 'ongeldig' then raise exception 'CONTROLE MISLUKT: een pincode met een letter wordt aangenomen'; end if;
   if public.heeft_pin() then raise exception 'CONTROLE MISLUKT: er is al een pincode'; end if;
-  if public.zet_pin('1234') <> 'goed' or not public.heeft_pin() then raise exception 'CONTROLE MISLUKT: pincode instellen lukt niet'; end if;
+  t := public.zet_pin('1234');
+  if t <> 'goed' then raise exception 'CONTROLE MISLUKT: pincode instellen lukt niet (%)', t; end if;
+  -- apart, want binnen één opdracht ziet heeft_pin() de wijziging van zet_pin() nog niet
+  if not public.heeft_pin() then raise exception 'CONTROLE MISLUKT: de ingestelde pincode wordt niet gevonden'; end if;
   if public.controleer_pin('1234') <> 'goed' then raise exception 'CONTROLE MISLUKT: de goede pincode wordt geweigerd'; end if;
   if public.zet_pin('5678') = 'goed' then raise exception 'CONTROLE MISLUKT: pincode wijzigen kan zonder de oude'; end if;
   if public.zet_pin('5678', '1234') <> 'goed' then raise exception 'CONTROLE MISLUKT: pincode wijzigen met de oude lukt niet'; end if;
