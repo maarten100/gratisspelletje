@@ -61,6 +61,7 @@ js/kind.js            gegevensformaat van één kind, overzetten van oude versie
 js/opslag.js          opslaglaag: S (het actieve kind), save(), apparaatcode, migratie van oude sleutels
 js/voortgang.js       dagen op rij, sterren, tellers, toetsgeschiedenis, record(), mastery()
 js/scherm.js          $, $$, esc, fr, geluid, confetti, bovenbalk
+js/installeren.js      installeren of bladwijzer: blokje op start en melding, per browser
 js/speler.js          de sommen-speler (WIDGETS per vraagtype, runSession)
 js/app.js             router en schermen; startpunt
 iconen/               icoon.svg + PNG's (npm run iconen)
@@ -82,6 +83,7 @@ tools/server.mjs      npm start → http://localhost:8000
 4. Opslag: oude voortgang (versie 2 en 3) komt goed over, reservekopieën blijven staan.
    4b. Samenvoegen: niets telt dubbel, niets raakt kwijt, A+B = B+A.
 5. PWA: alle bestanden staan in de offline-lijst, alle iconen bestaan.
+6. Installeren: elke browser krijgt de juiste uitleg.
 
 ### Nog open
 - De ouderpagina zegt "alles blijft op dit apparaat, geen account nodig". Dat moet veranderen zodra er accounts zijn (fase 2).
@@ -180,4 +182,8 @@ Meer korte rekenspelletjes en oefenvormen. Later eventueel de leerkrachtomgeving
   - Altijd "ouder(s) of verzorger(s)" zeggen.
   - Opslag versie 4 (`rekenjerot-v4`) met apparaatcode, meerdere kinderen en samenvoegregels.
   - Melding "zet op je beginscherm": na 3 minuten in de app, niet midden in een oefening of spel, en na "Later" pas weer na 7 dagen (instelbaar in `js/config.js`). Alleen als installeren op dat apparaat kan (Android/Chrome: knop Installeren; iPhone/iPad: uitleg met Deel → Zet op beginscherm). Icoon is nog een plaatshouder.
-
+- **2026-12-22 — Installeren op een computer**
+  - Op een computer zegt het blokje "Zet Reken je Rot! op je computer": Chrome/Edge een knop Installeren, Safari op de Mac uitleg voor het Dock, andere browsers een bladwijzer (Cmd/Ctrl + D). Een website mag zelf geen bladwijzer maken.
+  - De melding na 3 minuten komt nu ook in Safari en Firefox op een computer.
+  - Op een computer is het blokje weg te klikken (kruisje, of "Gelukt!" in de melding). Daarna komen blokje en melding daar niet meer terug.
+  - Idee voor later: een deelknop voor ouders, verzorgers en leerkrachten op de pagina voor volwassenen.
