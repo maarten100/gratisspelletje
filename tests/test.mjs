@@ -13,7 +13,8 @@
       Zo zien we meteen als het opsplitsen of opruimen per ongeluk het gedrag verandert.
    4. De opslag zet oude voortgang goed over en wist nooit de oude gegevens.
       4b. Samenvoegen van twee apparaten: niets telt dubbel, niets raakt kwijt.
-   5. Alle bestanden van de app staan in de offline-lijst van sw.js en alle iconen bestaan. */
+   5. Alle bestanden van de app staan in de offline-lijst van sw.js en alle iconen bestaan.
+   6. Elke browser krijgt de juiste uitleg om de app te installeren. */
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -95,6 +96,12 @@ if (!oudPad) {
   console.log('\n5. PWA: offline-lijst, manifest en iconen');
   if (p.length) { mislukt = true; for (const x of p) console.log('   ✗ ' + x); }
   else console.log('   ✓ alle bestanden staan in de offline-lijst en alle iconen bestaan');
+
+  const { testInstalleren } = await import('./installeren.test.mjs');
+  const ins = testInstalleren();
+  console.log('\n6. Installeren of bladwijzer per browser');
+  if (ins.length) { mislukt = true; for (const x of ins) console.log('   ✗ ' + x); }
+  else console.log('   ✓ elke browser krijgt de juiste uitleg');
 }
 
 console.log(mislukt ? '\n✗ TESTS MISLUKT\n' : '\n✓ ALLE TESTS GESLAAGD\n');
