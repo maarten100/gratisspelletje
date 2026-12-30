@@ -56,3 +56,6 @@
 .account .overzetten { margin: 16px 0; }
 .account select { font: inherit; font-weight: 500; padding: 10px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--ink); width: 100%; }
 .apparaat { display: flex; gap: 12px; align-items: center; text-align: left; flex-wrap: wrap; padding: 12px 16px; border: 2px solid var(--line); border-radius: 16px; }
+
+#uit { justify-items: center; }
+#uit p:not(.melding-fout) { margin: 0; text-align: center; }

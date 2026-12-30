@@ -209,7 +209,7 @@ Meer korte rekenspelletjes en oefenvormen. Later eventueel de leerkrachtomgeving
 - **2026-12-30 — Stap 2c: inloggen en kindprofielen**
   - Alles voor ouders en verzorgers staat onder `#/account`. Zodra je weggaat, gaat het weer op slot. Niet ingelogd: ouderpoort (3 seconden drukken), e-mail, code. Ingelogd: pincode.
   - Na inloggen met een mailcode is de pincode niet nodig. "Pincode vergeten" = opnieuw inloggen en een nieuwe kiezen.
-  - Er gaat pas voortgang naar de server als de ouder of verzorger op "Bewaren in mijn account" tikt. Uitloggen wist niets op het apparaat.
+  - Er gaat pas voortgang naar de server als de ouder of verzorger op "Bewaren in mijn account" tikt. (Uitloggen: zie stap 2d.)
   - Het Supabase-programma laadt pas als iemand `#/account` opent. Zonder account gaat er niets naar de server.
   - Melding "Wil je je sterren bewaren?" op het startscherm: na 5 keer oefenen, na "Later" pas weer na 7 dagen (`js/config.js`).
   - Donatieblok met het regenbooglogo van bunq (gebruik is volgens Maarten toegestaan) in het overzicht voor ouders en verzorgers. Groep 1 en 2 hebben een eigen kleur (`--g1`, `--g2`); eerst werden die knoppen wit.
@@ -220,4 +220,4 @@ Meer korte rekenspelletjes en oefenvormen. Later eventueel de leerkrachtomgeving
   - Bij meer kinderen vraagt de app bij elke start "Wie gaat er rekenen?". Wisselen kan met "Iemand anders?" op het startscherm.
   - Koppelen: code maken in het account, invullen via "Ik heb een koppelcode" (`#/koppelen`). Daar is geen ouderpoort voor nodig, want zonder geldige code gebeurt er niets.
   - "Dit is hetzelfde kind": voortgang van een los kind wordt opgeteld bij een kind uit het account; naam, groep en maatje komen uit het account. Vooraf komt er een kopie onder `rekenjerot-v4-voor-samenvoegen`.
-  - Uitloggen of ontkoppelen: kies of de kinderen op het apparaat blijven staan of eraf gaan (voor een apparaat van iemand anders). Eraf kan alleen als alles in het account staat.
+  - Uitloggen (of ontkoppelen op het apparaat zelf) is één knop, zonder keuze: eerst gaat alles naar het account, daarna gaan de kinderen uit het account van het apparaat. Opnieuw inloggen zet ze terug. Lukt het versturen niet (geen internet), dan wordt er niet uitgelogd. Ontkoppel je een apparaat op afstand, dan blijven de kinderen daar wel staan.
