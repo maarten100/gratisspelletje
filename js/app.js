@@ -325,7 +325,8 @@ function viewProfile(first) {
       ${profielVelden(p)}
       <button class="btn big primary" type="submit">${first ? 'Beginnen! 🚀' : 'Opslaan'}</button>
     </form>
-    ${first ? '' : '<hr><button class="btn danger" id="reset">Alle voortgang wissen</button>'}</div>`;
+    ${first ? '' : '<hr><button class="btn danger" id="reset">Alle voortgang wissen</button>'}</div>
+    ${first ? '<p class="foot">Ben je een ouder of verzorger? <a href="#/account">Inloggen of account maken</a> · <a href="#/ouders">Meer over de app</a></p>' : ''}`;
   $('#pf').addEventListener('submit', e => {
     e.preventDefault();
     const nieuw = leesProfiel(e.target), groep = nieuw.groep;
