@@ -10,8 +10,8 @@ export const PRIVACY_DATUM = '30 december 2026';
 const buiten = (url, tekst) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${tekst}</a>`;
 
 export function viewPrivacy() {
-  const wie = esc(VERANTWOORDELIJKE || '[naam volgt]');
-  const mail = CONTACT_MAIL ? `<a href="mailto:${esc(CONTACT_MAIL)}">${esc(CONTACT_MAIL)}</a>` : '<b>[e-mailadres volgt]</b>';
+  const bekend = VERANTWOORDELIJKE && CONTACT_MAIL;
+  const mail = `<a href="mailto:${esc(CONTACT_MAIL)}">${esc(CONTACT_MAIL)}</a>`;
   $('#app').innerHTML = `<h1>Privacyverklaring</h1>
   <article class="card uitleg privacy">
     <p class="small muted">Laatst aangepast op ${PRIVACY_DATUM}</p>
@@ -27,7 +27,8 @@ export function viewPrivacy() {
     <div class="voorbeeld kind"><span class="emoji">🧒</span><div><b>Voor kinderen</b><br>De app onthoudt welke sommen je maakt en hoeveel sterren je hebt. Vul alleen je voornaam of een bijnaam in, nooit je achternaam. Heeft je ouder of verzorger een account? Dan worden je sterren daar ook bewaard. Snap je iets niet? Vraag het aan je ouder of verzorger.</div></div>
 
     <h2>Wie is verantwoordelijk?</h2>
-    <p>${esc(NAAM)} (rekenjerot.nl) wordt gemaakt door ${wie}. Heb je een vraag over privacy? Mail naar ${mail}.</p>
+    ${bekend ? `<p>${esc(NAAM)} (rekenjerot.nl) wordt gemaakt door ${esc(VERANTWOORDELIJKE)}. Heb je een vraag over privacy? Mail naar ${mail}.</p>`
+      : `<p>${esc(NAAM)} (rekenjerot.nl) wordt gemaakt door een particulier. De naam en een contactadres komen hier nog te staan.</p>`}
 
     <h2>Zonder account</h2>
     <p>De naam, het maatje, de groep, de rekenmethode en de voortgang staan alleen in de browser van het apparaat. Wij kunnen er niet bij. Wil je alles weghalen? Wis dan in je browser de gegevens van deze website.</p>
@@ -61,11 +62,14 @@ export function viewPrivacy() {
     <p>We gebruiken geen cookies. De app bewaart wel gegevens in je browser: de voortgang, je instellingen en of je bent ingelogd. Zonder die gegevens werkt de app niet.</p>
 
     <h2>Hoe lang bewaren we het?</h2>
-    <p>We bewaren het account en de kinderen die erin staan tot je vraagt om ze te verwijderen. Log je uit, dan gaan de kinderen uit het account van dat apparaat.</p>
+    <p>We bewaren het account en de kinderen die erin staan tot je ze verwijdert. Van een verwijderd kind onthouden we alleen een willekeurige code, zonder naam of voortgang, zodat ook je andere apparaten het kind weghalen. Verwijder je je account, dan verdwijnt ook die code.</p>
+    <p>Op een apparaat zelf kan nog een oude kopie van de voortgang staan. Die haal je weg door in je browser de gegevens van deze website te wissen.</p>
 
     <h2>Jouw rechten</h2>
-    <p>Je mag je gegevens en die van je kinderen bekijken, verbeteren, laten verwijderen of een kopie ervan krijgen. Namen, groep en methode pas je zelf aan in je account. Voor de rest stuur je een mail naar ${mail}, vanaf het e-mailadres van je account. Je krijgt binnen een maand antwoord.</p>
-    <p>Vind je dat we niet goed met je gegevens omgaan? Laat het ons weten. Je kunt ook een klacht indienen bij de ${buiten('https://www.autoriteitpersoonsgegevens.nl', 'Autoriteit Persoonsgegevens')}.</p>
+    <p>Je mag je gegevens en die van je kinderen bekijken, verbeteren, laten verwijderen of een kopie ervan krijgen. In je account kun je zelf:</p>
+    <ul><li>de naam, het maatje, de groep en de methode van een kind <b>aanpassen</b>;</li><li>een kind <b>verwijderen</b>;</li><li>je hele account <b>verwijderen</b>.</li></ul>
+    ${bekend ? `<p>Voor een kopie van je gegevens of een andere vraag stuur je een mail naar ${mail}, vanaf het e-mailadres van je account. Je krijgt binnen een maand antwoord.</p>` : ''}
+    <p>Vind je dat we niet goed met je gegevens omgaan? Je kunt een klacht indienen bij de ${buiten('https://www.autoriteitpersoonsgegevens.nl', 'Autoriteit Persoonsgegevens')}.</p>
 
     <h2>Veranderingen</h2>
     <p>Verandert er iets aan wat we bewaren, dan passen we deze pagina aan. Bij een belangrijke verandering krijg je vooraf een mail als je een account hebt.</p>

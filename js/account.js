@@ -11,7 +11,7 @@
    Zodra je de omgeving verlaat, gaat hij weer op slot (vergrendel). */
 import { NAAM, DONATIE_BEDRAGEN, DONATIE_LINK } from './config.js';
 import { $, esc } from './scherm.js';
-import { S, apparaatInstelling, geefKind, haalKindWeg, kinderenHier, maakReservekopie, vergeetSync, wisReservekopie, zetKind } from './opslag.js';
+import { S, apparaatInstelling, geefKind, haalKindWeg, kinderenHier, maakReservekopie, vergeetSync, wisReservekopie, zetApparaatInstelling, zetKind } from './opslag.js';
 import { nieuwKind, sterren, voegLosKindToe } from './kind.js';
 import { opnieuwKiezen } from './kiezen.js';
 import { syncNu } from './sync.js';
@@ -87,6 +87,7 @@ function naInloggen(wie, deel, id) {
     if (deel === 'kind') { const k = kinderen.find(x => x.id === id); if (k) return toonKind(account, k); }
     if (deel === 'pincode') return toonWijzigPin();
     if (deel === 'koppelen') return toonKoppelen(apparaten);
+    if (deel === 'verwijderen') return toonVerwijderAccount(wie, kinderen);
     toonOverzicht(wie, account, kinderen);
   });
 }
@@ -239,7 +240,8 @@ function toonOverzicht(wie, account, kinderen) {
     ${donatieHTML()}
     <hr><p class="small muted">Ingelogd als ${esc(wie.email)} · <a href="#/privacy">Privacyverklaring</a></p>
     <div class="row"><a class="btn" href="#/account/pincode">Pincode wijzigen</a></div>
-    <form id="uit">${foutHTML}<button class="btn" type="submit">Uitloggen</button></form><p class="small muted">${UIT_UITLEG}</p>`);
+    <form id="uit">${foutHTML}<button class="btn" type="submit">Uitloggen</button></form><p class="small muted">${UIT_UITLEG}</p>
+    <p class="small"><a href="#/account/verwijderen">Account verwijderen</a></p>`);
   formulier('#uit', uitloggen);
   los.forEach((k, i) => formulier('#over' + i, async f => {
     const nu = beurt;
@@ -289,6 +291,25 @@ async function uitloggen() {
   location.hash = '#/';
 }
 
+/* ---------- account verwijderen ---------- */
+function toonVerwijderAccount(wie, kinderen) {
+  scherm(`<h1>Account verwijderen</h1>
+    <p>Dit verwijdert het account van <b>${esc(wie.email)}</b>${kinderen.length ? `, met de voortgang van <b>${kinderen.map(k => esc(k.naam)).join(', ')}</b>` : ''}. Ook van dit apparaat.</p>
+    <p><b>Dit kun je niet terugdraaien.</b></p>
+    <form id="f">${pinInvoer('pin', 'Vul je pincode in om te bevestigen')}
+    ${foutHTML}<button class="btn danger big" type="submit">Account voorgoed verwijderen</button></form>
+    <p class="small muted">Op andere apparaten kunnen de kinderen nog wel staan. Log daar eerst uit als je ze ook daar weg wilt hebben.</p>
+    <a href="#/account">Terug</a>`);
+  formulier('#f', async f => {
+    pinAntwoord(await server.verwijderAccount(f.pin.value));
+    for (const k of kinderenHier().filter(x => x.sync)) haalKindWeg(k.id);
+    wisReservekopie(); vergeetSync(); opnieuwKiezen();
+    await server.logUit().catch(() => {});          // de inlog bestaat al niet meer
+    zetApparaatInstelling('account', null);
+    scherm('<h1>Je account is verwijderd</h1><p>Je kunt de app gewoon zonder account blijven gebruiken.</p><a class="btn primary" href="#/">Naar het begin</a>');
+  });
+}
+
 /* ---------- apparaat koppelen ---------- */
 function toonKoppelen(apparaten) {
   scherm(`<h1>Apparaat koppelen</h1>
@@ -333,7 +354,23 @@ function toonKind(account, rij) {
   const p = rij ? { name: rij.naam, groep: rij.groep, avatar: rij.avatar, methode: rij.methode } : leegProfiel();
   scherm(`<h1>${rij ? esc(rij.naam) + ' wijzigen' : 'Kind toevoegen'}</h1>
     <form id="f">${profielVelden(p, VOOR_VOLWASSENE)}${foutHTML}<button class="btn big primary" type="submit">Opslaan</button></form>
-    <a href="#/account">Terug</a>`);
+    <a href="#/account">Terug</a>
+    ${rij ? `<hr><button class="btn danger" id="weg">${esc(rij.naam)} verwijderen</button>
+      <form id="wegja" hidden><p><b>Weet je het zeker?</b> ${esc(rij.naam)} en alle voortgang verdwijnen uit je account en van alle gekoppelde apparaten. Dit kun je niet terugdraaien.</p>
+      ${foutHTML}<button class="btn danger" type="submit">Ja, voorgoed verwijderen</button><button class="btn" type="button" id="wegnee">Nee, bewaren</button></form>` : ''}`);
+  if (rij) {
+    const vraag = aan => { $('#weg').hidden = aan; $('#wegja').hidden = !aan; };
+    $('#weg').addEventListener('click', () => { vraag(true); $('#wegnee').focus(); });
+    $('#wegnee').addEventListener('click', () => vraag(false));
+    formulier('#wegja', async () => {
+      const nu = beurt, oefendeNu = S.id === rij.id;
+      await server.verwijderKind(rij.id);
+      if (geefKind(rij.id)) haalKindWeg(rij.id);
+      wisReservekopie();
+      if (oefendeNu) opnieuwKiezen();
+      if (nu === beurt) naarOverzicht();
+    });
+  }
   formulier('#f', async f => {
     const nieuw = leesProfiel(f), tijd = Date.now(), nu = beurt;
     if (rij) {

@@ -1,6 +1,7 @@
 -- Reken je Rot! — controle van de beveiliging
 --
 -- Uitvoeren: Supabase → SQL Editor → alles plakken → Run. Kan altijd opnieuw.
+-- Eerst moeten 01-basis.sql en 03-verwijderen.sql uitgevoerd zijn.
 -- Maakt drie nepaccounts (Anna, Bram en een tablet), probeert wat wel en niet mag, en draait
 -- daarna alles terug. Er blijft niets achter.
 --
@@ -175,10 +176,53 @@ begin
   exception when insufficient_privilege then mislukt := true; end;
   if not mislukt then raise exception 'CONTROLE MISLUKT: zonder inloggen kun je pincodes proberen'; end if;
 
-  -- 12. Account weg = alles weg
+  if not public.wakker() then raise exception 'CONTROLE MISLUKT: het seintje om wakker te blijven werkt niet'; end if;
+  mislukt := false;
+  begin
+    perform public.verwijder_account('4321');
+  exception when insufficient_privilege then mislukt := true; end;
+  if not mislukt then raise exception 'CONTROLE MISLUKT: zonder inloggen kun je accounts verwijderen'; end if;
+
+  -- 12. Kind verwijderen: het gezin ziet alleen de code terug, een ander gezin niets
+  set local role authenticated;
+  perform set_config('request.jwt.claims', als_anna, true);
+  delete from public.kinderen where id = kind_a;
+  get diagnostics n = row_count;
+  if n <> 1 then raise exception 'CONTROLE MISLUKT: Anna kan haar kind niet verwijderen'; end if;
+  select count(*) into n from public.verwijderd where kind_id = kind_a;
+  if n <> 1 then raise exception 'CONTROLE MISLUKT: andere apparaten horen niet dat een kind verwijderd is'; end if;
+  perform set_config('request.jwt.claims', als_bram, true);
+  select count(*) into n from public.verwijderd;
+  if n <> 0 then raise exception 'CONTROLE MISLUKT: Bram ziet welke kinderen Anna verwijderd heeft'; end if;
+  perform set_config('request.jwt.claims', als_anna, true);
+  insert into public.kinderen (id, ouder_id, naam, avatar, groep) values (kind_a, anna, 'Noor', '🐼', 4);
+  select count(*) into n from public.verwijderd where kind_id = kind_a;
+  if n <> 0 then raise exception 'CONTROLE MISLUKT: een teruggezet kind geldt nog als verwijderd'; end if;
+
+  -- 13. Account verwijderen: alleen met de goede pincode, en alleen het eigen account
+  perform set_config('request.jwt.claims', als_bram, true);
+  t := public.zet_pin('1111');
+  code := public.maak_koppelcode();
+  perform set_config('request.jwt.claims', als_tablet, true);
+  if not public.gebruik_koppelcode(code) then raise exception 'CONTROLE MISLUKT: tablet koppelen aan Bram lukt niet'; end if;
+  if public.verwijder_account('1111') <> 'geen' then raise exception 'CONTROLE MISLUKT: een gekoppelde tablet kan een account verwijderen'; end if;
+  perform set_config('request.jwt.claims', als_bram, true);
+  if public.verwijder_account('2222') <> 'fout' then raise exception 'CONTROLE MISLUKT: account verwijderen kan met een foute pincode'; end if;
+  t := public.verwijder_account('1111');
+  if t <> 'goed' then raise exception 'CONTROLE MISLUKT: account verwijderen lukt niet (%)', t; end if;
+  reset role;
+  select count(*) into n from auth.users where id in (bram, tablet);
+  if n <> 0 then raise exception 'CONTROLE MISLUKT: na het verwijderen blijft een inlog staan'; end if;
+  select (select count(*) from public.kinderen where ouder_id = bram) + (select count(*) from public.ouders where id = bram)
+    + (select count(*) from public.apparaten where ouder_id = bram) + (select count(*) from public.verwijderd where ouder_id = bram) into n;
+  if n <> 0 then raise exception 'CONTROLE MISLUKT: na het verwijderen van een account blijven gegevens staan'; end if;
+  select count(*) into n from public.kinderen where ouder_id = anna;
+  if n <> 10 then raise exception 'CONTROLE MISLUKT: het account van Anna is ook geraakt (% kinderen)', n; end if;
+
+  -- 14. Verwijderen vanuit het dashboard (Authentication → Users) = ook alles weg
   reset role;
   delete from auth.users where id = anna;
-  select count(*) into n from public.kinderen where ouder_id = anna;
+  select count(*) + (select count(*) from public.verwijderd where ouder_id = anna) into n from public.kinderen where ouder_id = anna;
   if n <> 0 then raise exception 'CONTROLE MISLUKT: na het verwijderen van een account blijven kinderen staan'; end if;
 end
 $controle$;

@@ -118,6 +118,16 @@ export async function werkBij(kind, versie) {
   return rijen.length ? rijen[0].versie : null;
 }
 
+/* ---------- verwijderen (supabase/03-verwijderen.sql) ---------- */
+/* Codes van kinderen die uit het account verwijderd zijn */
+export const leesVerwijderd = async () => (await vraag(k => k.from('verwijderd').select('kind_id'))).map(r => r.kind_id);
+export async function verwijderKind(id) {
+  const rijen = await vraag(k => k.from('kinderen').delete().eq('id', id).select('id'));
+  if (!rijen.length) throw new Melding('Dit kind staat niet meer in je account.');
+}
+/* Het hele account, met alle kinderen en gekoppelde apparaten. Antwoord zoals bij controleerPin. */
+export const verwijderAccount = pin => vraag(k => k.rpc('verwijder_account', { pin }));
+
 /* ---------- kinderen ---------- */
 export const leesKinderen = () => vraag(k => k.from('kinderen').select('id, naam, avatar, groep, methode').order('aangemaakt_op'));
 export const bewaarKind = (kind, ouderId) => vraag(k => k.from('kinderen').insert(naarRij(kind, ouderId)));

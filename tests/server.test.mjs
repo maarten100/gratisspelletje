@@ -25,8 +25,12 @@ export function testServer() {
   const lengte = JSON.stringify(naarRij(kind, 'o1').voortgang).length;
   verwacht(lengte < 150000, `volle voortgang is te groot voor de database (${lengte})`);
 
-  /* accounts mogen niet online zonder dat duidelijk is wie verantwoordelijk is */
-  verwacht(VERANTWOORDELIJKE && /^\S+@\S+\.\S+$/.test(CONTACT_MAIL), 'privacyverklaring: naam of contactadres ontbreekt nog (js/config.js)');
+  /* Op rekenjerot.nl mogen accounts niet online zonder dat duidelijk is wie verantwoordelijk is (AVG).
+     In de productie-repo houdt deze test het online zetten dan tegen; op de testsite is het alleen een herinnering. */
+  if (!VERANTWOORDELIJKE || !/^\S+@\S+\.\S+$/.test(CONTACT_MAIL)) {
+    const tekst = 'privacyverklaring: naam en contactadres ontbreken nog (js/config.js)';
+    if (process.env.GITHUB_REPOSITORY === 'maarten100/rekenjerot') fouten.push(tekst); else console.log('\n   ! ' + tekst + ' — nodig vóór rekenjerot.nl');
+  }
 
   /* elke fout wordt een Melding in gewoon Nederlands */
   const origineel = console.error; console.error = () => {};

@@ -72,9 +72,10 @@ js/vendor/supabase.js het Supabase-programma (supabase-js 2.120.0), niet zelf aa
 js/speler.js          de sommen-speler (WIDGETS per vraagtype, runSession)
 js/app.js             router en schermen; startpunt
 iconen/               icoon.svg + PNG's (npm run iconen)
-supabase/             01-basis.sql (tabellen + beveiliging), 02-controle.sql (test daarvan), inlogmail, instellingen.md (dashboard)
+supabase/             01-basis.sql (tabellen + beveiliging), 02-controle.sql (test daarvan), 03-verwijderen.sql, inlogmail, instellingen.md (dashboard)
 tests/                npm test
 tools/server.mjs      npm start → http://localhost:8000
+tools/wakker.mjs      houdt de Supabase-projecten wakker (draait via .github/workflows/wakker.yml)
 .github/workflows/    website.yml: tests + automatisch online zetten
 ```
 
@@ -97,9 +98,9 @@ tools/server.mjs      npm start → http://localhost:8000
 
 ### Nog open
 - **Mail ontvangen op @rekenjerot.nl werkt niet:** het MX-record wijst naar `@`, en dat is GitHub Pages, geen mailserver. Versturen (via Lettermint) werkt wel. Oplossen als er een contactadres komt, bijvoorbeeld voor de privacyverklaring (stap 2e).
-- **Supabase zet een gratis project in slaap na een week zonder gebruik.** Wakker maken: dashboard → project → Restore. Vóór de lancering bedenken hoe productie wakker blijft.
-- Een kind uit het account verwijderen, en de voortgang wissen van een kind dat in een account staat, komen in fase 3. Tot die tijd is de wisknop bij zo'n kind verborgen (anders zou synchroniseren alles terughalen).
-- **Accounts pas live op rekenjerot.nl als de privacyverklaring er is (stap 2e).**
+- **Supabase zet een gratis project in slaap na een week met te weinig gebruik.** `wakker.yml` geeft vier keer per dag een seintje aan beide projecten. Helemaal zeker is alleen een betaald project. Slaapt het toch: dashboard → project → Restore.
+- De voortgang wissen van een kind dat in een account staat (zonder het kind te verwijderen) komt in fase 3. Tot die tijd is de wisknop bij zo'n kind verborgen.
+- **Vóór accounts live gaan op rekenjerot.nl:** naam en contactadres invullen in `js/config.js` (Maarten wil dat later doen). In de productie-repo faalt de test zolang ze ontbreken, zodat het niet per ongeluk online komt. `03-verwijderen.sql` moet dan ook in productie zijn uitgevoerd.
 
 ## Omgevingen
 
@@ -223,6 +224,7 @@ Meer korte rekenspelletjes en oefenvormen. Later eventueel de leerkrachtomgeving
   - "Dit is hetzelfde kind": voortgang van een los kind wordt opgeteld bij een kind uit het account; naam, groep en maatje komen uit het account. Vooraf komt er een kopie onder `rekenjerot-v4-voor-samenvoegen`.
   - Uitloggen (of ontkoppelen op het apparaat zelf) is één knop, zonder keuze: eerst gaat alles naar het account, daarna gaan de kinderen uit het account van het apparaat. Opnieuw inloggen zet ze terug. Lukt het versturen niet (geen internet), dan wordt er niet uitgelogd. Ontkoppel je een apparaat op afstand, dan blijven de kinderen daar wel staan.
 - **2026-12-30 — Stap 2e: privacyverklaring**
-  - Pagina `#/privacy`, met een verwijzing op de pagina voor ouders, verzorgers en leerkrachten, bij het inloggen en in het account. Naam en contactadres staan in `js/config.js`; een test faalt zolang ze ontbreken.
+  - Pagina `#/privacy`, met een verwijzing op de pagina voor ouders, verzorgers en leerkrachten, bij het inloggen en in het account. Naam en contactadres staan in `js/config.js`.
   - Beide databases staan in **Ierland** (eu-west-1). De verwerkersovereenkomsten van Supabase en Lettermint gelden automatisch met hun voorwaarden. GitHub Pages legt IP-adressen van bezoekers vast.
-  - Zolang verwijderen nog niet in de app kan (fase 3), staat in de verklaring dat het per mail kan, met antwoord binnen een maand. Maarten verwijdert het account dan in Supabase (Authentication → Users); de rest verdwijnt vanzelf mee.
+  - Zelf verwijderen is uit fase 3 naar voren gehaald. Kind: op het scherm van het kind in het account. Account: onderaan het overzicht, met de pincode.
+  - Van een verwijderd kind bewaart de database alleen de code (tabel `verwijderd`), zodat andere apparaten het ook weghalen. Een apparaat haalt een kind nooit weg alleen omdat het niet in de lijst staat; zo kan een storing geen voortgang wissen.

@@ -11,6 +11,6 @@ Deze staan niet in code. Zet ze in **beide** projecten hetzelfde (rekenjerot-tes
 | Sign In / Providers → Email | Email OTP Expiration | 900 (seconden = 15 minuten) |
 | Sign In / Providers | Allow anonymous sign-ins | aan (voor apparaten met een koppelcode) |
 
-SQL Editor: eerst `01-basis.sql` (één keer), daarna `02-controle.sql` (mag altijd opnieuw).
+SQL Editor: eerst `01-basis.sql` en `03-verwijderen.sql` (allebei één keer), daarna `02-controle.sql` (mag altijd opnieuw).
 
 Zet tokens of wachtwoorden nooit in dit bestand.
