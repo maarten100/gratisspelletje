@@ -60,6 +60,9 @@
 #uit { justify-items: center; }
 #uit p:not(.melding-fout) { margin: 0; text-align: center; }
 
+/* de deelknop staat in het account al op een kaart */
+.account .delen { box-shadow: none; background: #F5F1FF; }
+
 /* privacyverklaring */
 .privacy h2 { margin-top: 1.4em; }
 .privacy .tabel { overflow-x: auto; }
@@ -68,3 +71,4 @@
 .privacy .kind { flex-wrap: nowrap; align-items: flex-start; font-size: 1rem; }
 .privacy .kind .emoji { font-size: 2rem; }
 .privacy a { overflow-wrap: anywhere; }
+.bewaar + .uitleg { margin-top: 18px; }

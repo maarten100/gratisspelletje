@@ -15,6 +15,7 @@ import { S, apparaatInstelling, geefKind, haalKindWeg, kinderenHier, maakReserve
 import { nieuwKind, sterren, voegLosKindToe } from './kind.js';
 import { opnieuwKiezen } from './kiezen.js';
 import { syncNu } from './sync.js';
+import { deelHTML, startDelen } from './delen.js';
 import { leegProfiel, leesProfiel, profielVelden, VOOR_VOLWASSENE } from './profiel.js';
 import * as server from './server.js';
 
@@ -150,7 +151,7 @@ function toonCode(email) {
 
 /* ---------- 2. eerste keer: naam en pincode ---------- */
 function toonNaam(wie) {
-  scherm(`<h1>Welkom!</h1><p>Hoe noemt je kind jou? Die naam ziet je kind straks in de app.</p>
+  scherm(`<h1>Welkom!</h1><p>Hoe mogen we je noemen? Deze naam staat bij je account en op apparaten die je koppelt.</p>
     <form id="f"><label>Je naam<input name="naam" maxlength="40" required autocomplete="off" placeholder="Bijvoorbeeld: mama, opa of Sanne" autofocus></label>
     ${foutHTML}<button class="btn big primary" type="submit">Verder</button></form>`);
   formulier('#f', async f => {
@@ -238,11 +239,13 @@ function toonOverzicht(wie, account, kinderen) {
     ${kinderen.length < 10 ? '<a class="btn" href="#/account/nieuw">+ Kind toevoegen</a>' : ''}
     ${kinderen.length ? `<section class="overzetten"><span class="emoji">📱</span><div><b>Ook op een ander apparaat oefenen?</b><small>Koppel een tablet, telefoon of computer met een code. De voortgang blijft op alle apparaten gelijk.</small></div><a class="btn primary" href="#/account/koppelen">Apparaat koppelen</a></section>` : ''}
     ${donatieHTML()}
+    ${deelHTML()}
     <hr><p class="small muted">Ingelogd als ${esc(wie.email)} · <a href="#/privacy">Privacyverklaring</a></p>
     <div class="row"><a class="btn" href="#/account/pincode">Pincode wijzigen</a></div>
     <form id="uit">${foutHTML}<button class="btn" type="submit">Uitloggen</button></form><p class="small muted">${UIT_UITLEG}</p>
     <p class="small"><a href="#/account/verwijderen">Account verwijderen</a></p>`);
   formulier('#uit', uitloggen);
+  startDelen();
   los.forEach((k, i) => formulier('#over' + i, async f => {
     const nu = beurt;
     await bewaarLosKind(k.id, f.doel.value, account.id);

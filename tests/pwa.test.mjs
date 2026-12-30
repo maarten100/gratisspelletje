@@ -21,7 +21,7 @@ export function testPwa() {
 
   /* elk bestand van de app moet in de lijst staan */
   const nodig = ['index.html', 'manifest.json', ...alleBestanden('css'), ...alleBestanden('js'), ...alleBestanden('iconen')]
-    .filter(f => !/(^|\/)\./.test(f));
+    .filter(f => !/(^|\/)\./.test(f) && f !== 'iconen/delen.png');   // delen.png is alleen voor voorbeelden in andere apps
   for (const f of nodig) if (!lijst.includes(f)) fouten.push(`sw.js: ${f} staat niet in BESTANDEN (dan werkt het offline niet)`);
   for (const f of lijst) if (!existsSync(path.join(MAP, f))) fouten.push(`sw.js: ${f} staat in BESTANDEN maar bestaat niet`);
 
@@ -39,5 +39,6 @@ export function testPwa() {
   const html = lees('index.html');
   for (const f of alleBestanden('css')) if (!html.includes(`href="${f}"`)) fouten.push(`index.html laadt ${f} niet`);
   for (const f of ['manifest.json', 'iconen/apple-touch-icon.png', 'js/app.js']) if (!html.includes(`"${f}"`)) fouten.push(`index.html verwijst niet naar ${f}`);
+  if (!html.includes('https://rekenjerot.nl/iconen/delen.png') || !existsSync(path.join(MAP, 'iconen/delen.png'))) fouten.push('plaatje bij gedeelde links (iconen/delen.png) ontbreekt');
   return fouten;
 }

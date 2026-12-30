@@ -86,4 +86,4 @@ Doe dit vlak vóór je de pull request van fase 1 merget.
 - **Voortgang van kinderen** staat in hun eigen browser, per website. Sterren van gratisspelletje.com gaan dus niet mee naar rekenjerot.nl (dat hoeft ook niet: de testsite is om te testen).
 - **Een nieuw bestand toegevoegd?** Zet het in de lijst `BESTANDEN` in `sw.js` en verhoog `VERSIE`. `npm test` waarschuwt als je het vergeet.
 - **Naam veranderen?** Pas `js/config.js`, `index.html` en `manifest.json` aan.
-- **App-icoon veranderen?** Pas `iconen/icoon.svg` aan en typ `npm run iconen`.
+- **App-icoon veranderen?** Pas `iconen/icoon.svg` aan en typ `npm run iconen` (werkt alleen op een Mac).

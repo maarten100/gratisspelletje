@@ -6,7 +6,7 @@
    - manifest.json   → "name" en "short_name"  */
 
 export const NAAM = 'Reken je Rot!';
-export const LOGO = '🚀';   // het plaatje vóór de naam in de bovenbalk
+export const LOGO = 'iconen/logo.svg';   // het plaatje vóór de naam (gemaakt uit iconen/icoon.svg met: npm run iconen)
 
 /* Het echte adres. Op elk ander adres (de testsite, je eigen computer) toont de app een
    label "TEST", zodat je altijd ziet in welke omgeving je zit. */
