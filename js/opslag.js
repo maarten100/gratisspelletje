@@ -10,7 +10,8 @@
      apparaat: vaste code van dit apparaat (voor de sterren-tellers, zie kind.js),
      actief: id van het kind dat nu oefent,
      kinderen: { id: kind }      één of meer kinderen (het formaat staat in kind.js),
-     account: { id, naam } als er een ouder of verzorger is ingelogd, anders null,
+     account: { id, naam, soort } of null. soort 'ouder' = ingelogd met e-mail, 'apparaat' = gekoppeld met een koppelcode,
+     laatstBijgewerkt: tijdstip van de laatste keer synchroniseren,
      bewaarGevraagd: tijdstip waarop het kind de melding "sterren bewaren" wegklikte,
      installGevraagd: tijdstip waarop de melding "zet op je beginscherm" voor het laatst kwam
    }
@@ -92,12 +93,49 @@ export const APPARAAT = A.apparaat;
 /* Het kind dat nu oefent */
 export let S = A.kinderen[A.actief];
 
-/* Bewaar alles */
-export function save() { A.kinderen[S.id] = S; plek.schrijf(SLEUTEL, JSON.stringify(A)); }
+/* Schrijf alles weg zoals het is */
+export function bewaar() { plek.schrijf(SLEUTEL, JSON.stringify(A)); }
+/* Bewaar een wijziging van het kind dat nu oefent (en laat sync.js weten dat er iets te versturen is) */
+let naBewaren = () => {};
+export const bijBewaren = doe => { naBewaren = doe; };
+export function save() {
+  A.kinderen[S.id] = S;
+  if (S.sync) S.sync.vuil = true;
+  bewaar(); naBewaren();
+}
+
+/* ---------- de kinderen op dit apparaat ---------- */
+export const kinderenHier = () => Object.values(A.kinderen);
+export const geefKind = id => A.kinderen[id];
+export function zetKind(kind) {
+  A.kinderen[kind.id] = kind;
+  if (S.id === kind.id) S = kind;
+  bewaar();
+}
+/* Wie oefent er? */
+export function kiesKind(id) { S = A.kinderen[id]; A.actief = id; bewaar(); }
+/* Haal een kind van dit apparaat. Er blijft altijd minstens één (leeg) kind over. */
+export function haalKindWeg(id) {
+  delete A.kinderen[id];
+  if (!Object.keys(A.kinderen).length) { const k = nieuwKind(); A.kinderen[k.id] = k; }
+  if (S.id === id) kiesKind(Object.keys(A.kinderen)[0]); else bewaar();
+}
+/* Een nieuw apparaat begint met een naamloos kind. Zodra er echte kinderen zijn, is dat niet meer nodig. */
+export function ruimLeegKindOp() {
+  const echt = kinderenHier().filter(k => k.profile);
+  if (echt.length) for (const k of kinderenHier()) if (!k.profile) haalKindWeg(k.id);
+}
+/* Uitgelogd: de kinderen blijven staan, maar horen niet meer bij een account */
+export function vergeetSync() { for (const k of kinderenHier()) delete k.sync; bewaar(); }
+/* Extra kopie voordat we iets samenvoegen wat niet terug te draaien is */
+const KOPIE = SLEUTEL + '-voor-samenvoegen';
+export function maakReservekopie() { plek.schrijf(KOPIE, JSON.stringify(A)); }
+/* Weg ermee als de kinderen bij het uitloggen van het apparaat gehaald worden (alles staat dan in het account) */
+export const wisReservekopie = () => inlogOpslag.removeItem(KOPIE);
 
 /* Instellingen van dit apparaat (niet van een kind) */
 export const apparaatInstelling = naam => A[naam];
-export function zetApparaatInstelling(naam, waarde) { A[naam] = waarde; save(); }
+export function zetApparaatInstelling(naam, waarde) { A[naam] = waarde; bewaar(); }
 
 /* Alle voortgang van dit kind wissen, maar het profiel (naam, avatar, groep) en geluid houden */
 export function wisVoortgang() {

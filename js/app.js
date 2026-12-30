@@ -8,7 +8,9 @@ import { GAMES } from './spellen.js';
 import { $, $$, beep, confetti, esc, fr, updateTop } from './scherm.js';
 import { S, apparaatInstelling, save, wisVoortgang, zetApparaatInstelling } from './opslag.js';
 import { leegProfiel, leesProfiel, profielVelden } from './profiel.js';
-import { vergrendel, viewAccount } from './account.js';
+import { vergrendel, viewAccount, viewKoppelen } from './account.js';
+import { meerKinderen, moetKiezen, opnieuwKiezen, viewKiezen } from './kiezen.js';
+import { startSync } from './sync.js';
 import { aantal, aantalSterren, addStars, bewaarToets, dagenOpRij, gradeStars, inGroep, langsteDagenOpRij, mastery, starStr, tel, today, touchDay } from './voortgang.js';
 import { runSession } from './speler.js';
 
@@ -28,15 +30,19 @@ function route() {
   document.body.dataset.view = view || 'home';
   $('#back').hidden = !view;
   if (view !== 'account') vergrendel();   // de omgeving voor ouders en verzorgers gaat op slot zodra je weggaat
-  if (!S.profile && !['profiel', 'ouders', 'account'].includes(view)) return viewProfile(true);
-  if (S.profile && view !== 'ouders' && view !== 'account') touchDay();
+  const voorVolwassenen = ['ouders', 'account', 'koppelen'].includes(view);
+  if (!voorVolwassenen) {
+    if (moetKiezen()) { $('#back').hidden = true; return viewKiezen(route); }
+    if (!S.profile && view !== 'profiel') return viewProfile(true);
+    if (S.profile) touchDay();
+  }
   const views = {
     oefenen: viewMenu, cat: viewCat, sessie: viewSessie, methoden: viewMethoden, koppeling: viewKoppeling,
-    spellen: viewSpellen, spel: viewSpel, voortgang: viewVoortgang, profiel: () => viewProfile(false), ouders: viewOuders, account: viewAccount
+    spellen: viewSpellen, spel: viewSpel, voortgang: viewVoortgang, profiel: () => viewProfile(false), ouders: viewOuders, account: viewAccount, koppelen: viewKoppelen
   };
   (views[view] || viewHome)(parts.slice(1), params);
   updateTop();
-  if (!['sessie', 'spel', 'account'].includes(view)) misschienInstallMelding();
+  if (!['sessie', 'spel', 'account', 'koppelen'].includes(view)) misschienInstallMelding();
   window.scrollTo(0, 0);
   app.focus({ preventScroll: true });
 }
@@ -57,15 +63,17 @@ function viewHome() {
   const recent = S.history.slice(0, 1)[0];
   app.innerHTML = `
     <section class="hero">
-      <div class="avatar">${p.avatar}</div>
+      <div class="avatar">${esc(p.avatar)}</div>
       <div><h1>Hoi ${esc(p.name)}!</h1>
-      <p>Groep ${g} · ${dagenOpRij() > 1 ? `🔥 ${dagenOpRij()} dagen op rij aan het rekenen!` : 'Klaar om te rekenen?'}</p></div>
+      <p>Groep ${g} · ${dagenOpRij() > 1 ? `🔥 ${dagenOpRij()} dagen op rij aan het rekenen!` : 'Klaar om te rekenen?'}</p>
+      ${meerKinderen() ? '<button class="wissel" id="wissel">Iemand anders?</button>' : ''}</div>
     </section>
     <div class="tiles">${tiles.map(([h, e, t, s, c]) => `<a class="tile ${c}" href="#/${h}"><span class="emoji">${e}</span><b>${esc(t)}</b><small>${s}</small></a>`).join('')}</div>
     ${recent ? `<p class="recent">Laatste toets: <b>${esc(recent.title)}</b> · ${recent.score}/${recent.total} · cijfer ${nl(recent.cijfer)}</p>` : ''}
     <div id="bewaar"></div>
     <div id="install"></div>
-    <p class="foot"><a href="#/profiel">Profiel wijzigen</a> · <a href="#/ouders">Voor ouders, verzorgers en leerkrachten</a></p>`;
+    <p class="foot"><a href="#/profiel">Profiel wijzigen</a> · ${apparaatInstelling('account') ? '' : '<a href="#/koppelen">Ik heb een koppelcode</a> · '}<a href="#/ouders">Voor ouders, verzorgers en leerkrachten</a></p>`;
+  $('#wissel')?.addEventListener('click', () => { opnieuwKiezen(); route(); });
   renderBewaar();
   renderInstall();
 }
@@ -325,8 +333,8 @@ function viewProfile(first) {
       ${profielVelden(p)}
       <button class="btn big primary" type="submit">${first ? 'Beginnen! 🚀' : 'Opslaan'}</button>
     </form>
-    ${first ? '' : '<hr><button class="btn danger" id="reset">Alle voortgang wissen</button>'}</div>
-    ${first ? '<p class="foot">Ben je een ouder of verzorger? <a href="#/account">Inloggen of account maken</a> · <a href="#/ouders">Meer over de app</a></p>' : ''}`;
+    ${first || S.sync ? '' : '<hr><button class="btn danger" id="reset">Alle voortgang wissen</button>'}</div>
+    ${first ? '<p class="foot">Ben je een ouder of verzorger? <a href="#/account">Inloggen of account maken</a> · <a href="#/koppelen">Ik heb een koppelcode</a> · <a href="#/ouders">Meer over de app</a></p>' : ''}`;
   $('#pf').addEventListener('submit', e => {
     e.preventDefault();
     const nieuw = leesProfiel(e.target), groep = nieuw.groep;
@@ -377,3 +385,9 @@ if ('serviceWorker' in navigator) {
 
 startInstalleren();
 route();
+/* Kwam er iets nieuws van een ander apparaat? Ververs dan het scherm, maar nooit midden in een oefening of formulier. */
+startSync(() => {
+  updateTop();
+  const view = location.hash.slice(2).split(/[/?]/)[0];
+  if ((!view || view === 'voortgang') && !document.querySelector('.melding-achter, #pf')) route();
+});

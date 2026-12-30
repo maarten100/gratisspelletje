@@ -15,7 +15,8 @@
       4b. Samenvoegen van twee apparaten: niets telt dubbel, niets raakt kwijt.
    5. Alle bestanden van de app staan in de offline-lijst van sw.js en alle iconen bestaan.
    6. Elke browser krijgt de juiste uitleg om de app te installeren.
-   7. Wat naar de server gaat past bij de database, en foutmeldingen zijn begrijpelijk. */
+   7. Wat naar de server gaat past bij de database, en foutmeldingen zijn begrijpelijk.
+   8. Synchroniseren: twee apparaten en een nagebootste server. */
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -109,6 +110,12 @@ if (!oudPad) {
   console.log('\n7. Accounts: gegevens en foutmeldingen');
   if (srv.length) { mislukt = true; for (const x of srv) console.log('   ✗ ' + x); }
   else console.log('   ✓ wat we versturen past bij de database en elke fout is begrijpelijk');
+
+  const { testSync } = await import('./sync.test.mjs');
+  const syn = await testSync();
+  console.log('\n8. Synchroniseren tussen twee apparaten');
+  if (syn.length) { mislukt = true; for (const x of syn) console.log('   ✗ ' + x); }
+  else console.log('   ✓ alles komt aan, niets telt dubbel en niets raakt kwijt');
 }
 
 console.log(mislukt ? '\n✗ TESTS MISLUKT\n' : '\n✓ ALLE TESTS GESLAAGD\n');
