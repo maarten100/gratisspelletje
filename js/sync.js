@@ -13,12 +13,14 @@ import { naarRij, vanRij, voegSamen, zelfdeInhoud } from './kind.js';
 import * as opslag from './opslag.js';
 
 /* ---------- de kern (zonder browser te testen: tests/sync.test.mjs) ----------
-   server: { leesVersies(), leesKind(id), werkBij(kind, versie) → nieuwe versie, of null als een ander ons voor was }
-   winkel: { alle(), geef(id), zet(kind), bewaar() }
+   server: { leesVersies(), leesVerwijderd(), leesKind(id), werkBij(kind, versie) → nieuwe versie, of null als een ander ons voor was }
+   winkel: { alle(), geef(id), zet(kind), haalWeg(id), bewaar() }
    Geeft true als er op dit apparaat iets zichtbaars veranderd is. */
 export async function syncKinderen(server, winkel) {
   let veranderd = false;
   const rijen = await server.leesVersies();
+  /* verwijderd door de ouder of verzorger: ook van dit apparaat */
+  for (const id of await server.leesVerwijderd()) if (winkel.geef(id)?.sync && winkel.haalWeg(id)) veranderd = true;
   for (const { id, versie } of rijen) {
     let opServer = versie;
     for (let poging = 0; poging < 5; poging++) {
@@ -46,16 +48,21 @@ export async function syncKinderen(server, winkel) {
       na.sync = { versie: null, vuil: true };          // een ander apparaat was ons voor: opnieuw ophalen
     }
   }
-  /* staat een kind niet meer in het account, dan blijft het hier gewoon staan, zonder synchroniseren */
+  /* staat een kind om een andere reden niet in het account, dan blijft het hier veilig staan, zonder synchroniseren */
   const ids = new Set(rijen.map(r => r.id));
-  for (const k of winkel.alle()) if (k.sync && !ids.has(k.id)) { delete k.sync; veranderd = true; }
+  for (const k of winkel.alle()) if (k.sync && !ids.has(k.id) && !k.sync.weg) { delete k.sync; veranderd = true; }
   winkel.bewaar();
   return veranderd;
 }
 
 /* ---------- in de app ---------- */
 const WACHT_MS = 60e3;
-const winkel = { alle: opslag.kinderenHier, geef: opslag.geefKind, zet: opslag.zetKind, bewaar: opslag.bewaar };
+/* Niet midden in een oefening of spelletje: dan proberen we het de volgende keer */
+function haalWeg(id) {
+  if (opslag.S.id === id && ['sessie', 'spel'].includes(document.body.dataset.view)) { opslag.geefKind(id).sync.weg = true; return false; }
+  opslag.haalKindWeg(id); return true;
+}
+const winkel = { alle: opslag.kinderenHier, geef: opslag.geefKind, zet: opslag.zetKind, haalWeg, bewaar: opslag.bewaar };
 let bezig = null, klok = null, laatst = 0, naWijziging = () => {};
 
 /* Nu synchroniseren. Gooit een Melding als het niet lukt. Loopt er al een ronde, dan wachten we die af en doen er nog één. */

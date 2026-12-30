@@ -11,6 +11,7 @@ function nepServer() {
     rijen, stuk: false, updates: 0, opgehaald: 0, tussendoor: null,
     voegToe(kind) { rijen.set(kind.id, { ...kopie(naarRij(kind, 'o')), versie: 1 }); },
     async leesVersies() { if (s.stuk) throw new Error('geen internet'); return [...rijen.values()].map(({ id, versie }) => ({ id, versie })); },
+    verwijderd: [], async leesVerwijderd() { return s.verwijderd; },
     async leesKind(id) { s.opgehaald++; return rijen.has(id) ? kopie(rijen.get(id)) : null; },
     async werkBij(kind, versie) {
       if (s.tussendoor) { const t = s.tussendoor; s.tussendoor = null; await t(); }
@@ -28,7 +29,7 @@ function nepServer() {
 function nepApparaat(naam) {
   const m = new Map();
   return {
-    alle: () => [...m.values()], geef: id => m.get(id), zet: k => { m.set(k.id, k); }, bewaar() {},
+    alle: () => [...m.values()], geef: id => m.get(id), zet: k => { m.set(k.id, k); }, bewaar() {}, haalWeg: id => m.delete(id),
     verdien(id, n) { const k = m.get(id), t = k.tellers[naam] ??= { stars: 0, practice: 0, tests: 0, perfect: 0, games: 0, timed: 0 }; t.stars += n; t.practice++; if (k.sync) k.sync.vuil = true; }
   };
 }
@@ -97,7 +98,14 @@ export async function testSync() {
   verwacht(sterren(a.geef('noor')) === 100 && teller(a.geef('noor'), 'practice') === 9, `los kind telt niet goed mee (${sterren(a.geef('noor'))} sterren, ${teller(a.geef('noor'), 'practice')} keer)`);
   verwacht(a.geef('noor').profile.name === 'Noor' && a.geef('noor').dagen.includes('2026-12-01'), 'naam of dagen kloppen niet na toevoegen van een los kind');
 
-  /* 9. Kind niet meer in het account → blijft op het apparaat staan */
+  /* 9. Verwijderd door de ouder of verzorger → ook weg van het andere apparaat, maar andere kinderen niet */
+  const sem = { ...nieuwKind('sem'), profile: { name: 'Sem', groep: 5, avatar: '🦊', methode: '' }, profielTijd: 1 };
+  server.voegToe(sem); await syncKinderen(server, a); await syncKinderen(server, b);
+  server.rijen.delete('sem'); server.verwijderd = ['sem'];
+  verwacht(await syncKinderen(server, b) === true && !b.geef('sem') && !!b.geef('noor'), 'een verwijderd kind blijft op een ander apparaat staan');
+  await syncKinderen(server, a);
+
+  /* 10. Kind om een andere reden niet meer in het account → blijft op het apparaat staan */
   server.rijen.clear(); await syncKinderen(server, a);
   verwacht(sterren(a.geef('noor')) === 100 && !a.geef('noor').sync, 'kind verdwijnt van het apparaat als het niet meer in het account staat');
   return fouten;

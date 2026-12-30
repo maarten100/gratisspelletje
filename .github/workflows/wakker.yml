@@ -1,0 +1,25 @@
+# Houdt de gratis Supabase-projecten wakker (uitleg: tools/wakker.mjs).
+#
+# Draait vier keer per dag. Mislukt het, dan stuurt GitHub een mail.
+# GitHub zet dit uit als er 60 dagen niets in de repo verandert. Weer aanzetten:
+# Actions → Supabase wakker houden → Enable workflow.
+
+name: Supabase wakker houden
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wakker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node tools/wakker.mjs

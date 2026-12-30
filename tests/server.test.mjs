@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { naarRij, nieuwKind } from '../js/kind.js';
 import { Melding, vertaalFout } from '../js/server.js';
+import { CONTACT_MAIL, VERANTWOORDELIJKE } from '../js/config.js';
 
 export function testServer() {
   const fouten = [];
@@ -23,6 +24,13 @@ export function testServer() {
   for (let i = 0; i < 50; i++) kind.history.push({ id: 'x'.repeat(36), t: 1e12, title: 'y'.repeat(80), score: 10, total: 10, cijfer: 10, date: '2026-01-01', sec: 100 });
   const lengte = JSON.stringify(naarRij(kind, 'o1').voortgang).length;
   verwacht(lengte < 150000, `volle voortgang is te groot voor de database (${lengte})`);
+
+  /* Op rekenjerot.nl mogen accounts niet online zonder dat duidelijk is wie verantwoordelijk is (AVG).
+     In de productie-repo houdt deze test het online zetten dan tegen; op de testsite is het alleen een herinnering. */
+  if (!VERANTWOORDELIJKE || !/^\S+ \[at\] \S+ \[dot\] \S+$/.test(CONTACT_MAIL)) {
+    const tekst = 'privacyverklaring: naam en contactadres ontbreken nog (js/config.js)';
+    if (process.env.GITHUB_REPOSITORY === 'maarten100/rekenjerot') fouten.push(tekst); else console.log('\n   ! ' + tekst + ' — nodig vóór rekenjerot.nl');
+  }
 
   /* elke fout wordt een Melding in gewoon Nederlands */
   const origineel = console.error; console.error = () => {};
