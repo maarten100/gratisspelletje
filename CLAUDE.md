@@ -72,7 +72,7 @@ js/account.js         omgeving voor ouders en verzorgers (#/account): ouderpoort
 js/vendor/supabase.js het Supabase-programma (supabase-js 2.120.0), niet zelf aanpassen
 js/speler.js          de sommen-speler (WIDGETS per vraagtype, runSession)
 js/app.js             router en schermen; startpunt
-iconen/               icoon.svg is de bron; logo.svg, PNG's en delen.png komen eruit (npm run iconen, alleen op een Mac)
+iconen/               zombie.svg is de bron; logo.svg, PNG's en delen.png komen eruit (npm run iconen, alleen op een Mac)
 supabase/             01-basis.sql (tabellen + beveiliging), 02-controle.sql (test daarvan), 03-verwijderen.sql, inlogmail, instellingen.md (dashboard)
 tests/                npm test
 tools/server.mjs      npm start → http://localhost:8000
@@ -176,7 +176,7 @@ Meer korte rekenspelletjes en oefenvormen. Later eventueel de leerkrachtomgeving
   - Gewone ES-modules zonder bouwstap; opgesplitst langs de bestaande blokken. Tests bewijzen dat alle 447 oefeningen precies dezelfde sommen maken als vóór het opsplitsen.
   - Opslag onder nieuwe sleutel `rekenjerot-v3`; `rekenraket-v2` blijft altijd staan als reservekopie.
   - Service worker met netwerk-eerst (updates komen meteen door; offline uit de cache).
-  - PNG-iconen worden met `npm run iconen` gemaakt uit `iconen/icoon.svg`.
+  - PNG-iconen worden met `npm run iconen` gemaakt uit `iconen/zombie.svg`.
   - Omgevingen: twee repo's (test en productie) met dezelfde GitHub Actions-workflow. Live zetten op productie is een bewuste stap (`git push productie main`).
   - De badge "Rekenraket" (alles van je groep beheerst) houdt zijn naam.
   - Op elk adres behalve rekenjerot.nl toont de app een label TEST.

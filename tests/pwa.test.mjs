@@ -38,7 +38,7 @@ export function testPwa() {
   /* index.html */
   const html = lees('index.html');
   for (const f of alleBestanden('css')) if (!html.includes(`href="${f}"`)) fouten.push(`index.html laadt ${f} niet`);
-  for (const f of ['manifest.json', 'iconen/apple-touch-icon.png', 'js/app.js']) if (!html.includes(`"${f}"`)) fouten.push(`index.html verwijst niet naar ${f}`);
+  for (const f of ['manifest.json', 'iconen/zombie-apple.png', 'js/app.js']) if (!html.includes(`"${f}"`)) fouten.push(`index.html verwijst niet naar ${f}`);
   if (!html.includes('https://rekenjerot.nl/iconen/delen.png') || !existsSync(path.join(MAP, 'iconen/delen.png'))) fouten.push('plaatje bij gedeelde links (iconen/delen.png) ontbreekt');
   return fouten;
 }

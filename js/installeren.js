@@ -99,7 +99,7 @@ export function misschienInstallMelding() {
   const m = document.createElement('div');
   m.className = 'melding-achter';
   m.innerHTML = `<div class="card melding" role="dialog" aria-modal="true" aria-labelledby="melding-titel">
-    <img src="iconen/icoon.svg" alt="" width="72" height="72">
+    <img src="iconen/zombie.svg" alt="" width="72" height="72">
     <h2 id="melding-titel">Zet ${esc(NAAM)} op je ${computer ? 'computer' : 'beginscherm'}</h2>${inhoud}</div>`;
   document.body.appendChild(m);
   const sluit = () => { m.remove(); document.removeEventListener('keydown', toets); vorigeFocus?.focus?.({ preventScroll: true }); };

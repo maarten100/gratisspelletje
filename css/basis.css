@@ -487,6 +487,7 @@ button.coin:active, button.bill:active { transform: translateY(2px); }
 .delen small { color: var(--muted); }
 .delen p { flex-basis: 100%; margin: 0; }
 .delen p:empty { display: none; }
+@media (max-width: 520px) { .delen { flex-direction: column; text-align: center; } .delen > div { min-width: 0; } }
 
 /* melding over de hele pagina (bv. "zet op je beginscherm") */
 .melding-achter { position: fixed; inset: 0; z-index: 50; background: rgba(43, 35, 80, .45); display: grid; place-items: center; padding: 16px; }
