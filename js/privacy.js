@@ -11,7 +11,7 @@ const buiten = (url, tekst) => `<a href="${url}" target="_blank" rel="noopener n
 
 export function viewPrivacy() {
   const bekend = VERANTWOORDELIJKE && CONTACT_MAIL;
-  const mail = `<a href="mailto:${esc(CONTACT_MAIL)}">${esc(CONTACT_MAIL)}</a>`;
+  const mail = `<b>${esc(CONTACT_MAIL)}</b>`;   // geen klikbare link: die zou het echte adres weer verklappen
   $('#app').innerHTML = `<h1>Privacyverklaring</h1>
   <article class="card uitleg privacy">
     <p class="small muted">Laatst aangepast op ${PRIVACY_DATUM}</p>

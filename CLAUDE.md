@@ -100,7 +100,6 @@ tools/wakker.mjs      houdt de Supabase-projecten wakker (draait via .github/wor
 - **Mail ontvangen op @rekenjerot.nl werkt niet:** het MX-record wijst naar `@`, en dat is GitHub Pages, geen mailserver. Versturen (via Lettermint) werkt wel. Oplossen als er een contactadres komt, bijvoorbeeld voor de privacyverklaring (stap 2e).
 - **Supabase zet een gratis project in slaap na een week met te weinig gebruik.** `wakker.yml` geeft vier keer per dag een seintje aan beide projecten. Helemaal zeker is alleen een betaald project. Slaapt het toch: dashboard → project → Restore.
 - De voortgang wissen van een kind dat in een account staat (zonder het kind te verwijderen) komt in fase 3. Tot die tijd is de wisknop bij zo'n kind verborgen.
-- **Vóór accounts live gaan op rekenjerot.nl:** naam en contactadres invullen in `js/config.js` (Maarten wil dat later doen). In de productie-repo faalt de test zolang ze ontbreken, zodat het niet per ongeluk online komt. `03-verwijderen.sql` moet dan ook in productie zijn uitgevoerd.
 
 ## Omgevingen
 
@@ -228,3 +227,4 @@ Meer korte rekenspelletjes en oefenvormen. Later eventueel de leerkrachtomgeving
   - Beide databases staan in **Ierland** (eu-west-1). De verwerkersovereenkomsten van Supabase en Lettermint gelden automatisch met hun voorwaarden. GitHub Pages legt IP-adressen van bezoekers vast.
   - Zelf verwijderen is uit fase 3 naar voren gehaald. Kind: op het scherm van het kind in het account. Account: onderaan het overzicht, met de pincode.
   - Van een verwijderd kind bewaart de database alleen de code (tabel `verwijderd`), zodat andere apparaten het ook weghalen. Een apparaat haalt een kind nooit weg alleen omdat het niet in de lijst staat; zo kan een storing geen voortgang wissen.
+  - Naam en contactadres in de verklaring zijn door Maarten gekozen (`js/config.js`). Ontbreken ze, dan faalt de test in de productie-repo.

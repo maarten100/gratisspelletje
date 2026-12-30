@@ -27,7 +27,7 @@ export function testServer() {
 
   /* Op rekenjerot.nl mogen accounts niet online zonder dat duidelijk is wie verantwoordelijk is (AVG).
      In de productie-repo houdt deze test het online zetten dan tegen; op de testsite is het alleen een herinnering. */
-  if (!VERANTWOORDELIJKE || !/^\S+@\S+\.\S+$/.test(CONTACT_MAIL)) {
+  if (!VERANTWOORDELIJKE || !/^\S+ \[at\] \S+ \[dot\] \S+$/.test(CONTACT_MAIL)) {
     const tekst = 'privacyverklaring: naam en contactadres ontbreken nog (js/config.js)';
     if (process.env.GITHUB_REPOSITORY === 'maarten100/rekenjerot') fouten.push(tekst); else console.log('\n   ! ' + tekst + ' — nodig vóór rekenjerot.nl');
   }
