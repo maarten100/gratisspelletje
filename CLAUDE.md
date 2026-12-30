@@ -72,7 +72,7 @@ js/account.js         omgeving voor ouders en verzorgers (#/account): ouderpoort
 js/vendor/supabase.js het Supabase-programma (supabase-js 2.120.0), niet zelf aanpassen
 js/speler.js          de sommen-speler (WIDGETS per vraagtype, runSession)
 js/app.js             router en schermen; startpunt
-iconen/               zombie.svg is de bron; logo.svg, PNG's en delen.png komen eruit (npm run iconen, alleen op een Mac)
+iconen/               rekenzombie.svg is de bron; rekenzombie-logo.svg, PNG's en delen-rekenzombie.png komen eruit (npm run iconen, alleen op een Mac)
 supabase/             01-basis.sql (tabellen + beveiliging), 02-controle.sql (test daarvan), 03-verwijderen.sql, inlogmail, instellingen.md (dashboard)
 tests/                npm test
 tools/server.mjs      npm start → http://localhost:8000
@@ -176,7 +176,7 @@ Meer korte rekenspelletjes en oefenvormen. Later eventueel de leerkrachtomgeving
   - Gewone ES-modules zonder bouwstap; opgesplitst langs de bestaande blokken. Tests bewijzen dat alle 447 oefeningen precies dezelfde sommen maken als vóór het opsplitsen.
   - Opslag onder nieuwe sleutel `rekenjerot-v3`; `rekenraket-v2` blijft altijd staan als reservekopie.
   - Service worker met netwerk-eerst (updates komen meteen door; offline uit de cache).
-  - PNG-iconen worden met `npm run iconen` gemaakt uit `iconen/zombie.svg`.
+  - PNG-iconen worden met `npm run iconen` gemaakt uit `iconen/rekenzombie.svg`.
   - Omgevingen: twee repo's (test en productie) met dezelfde GitHub Actions-workflow. Live zetten op productie is een bewuste stap (`git push productie main`).
   - De badge "Rekenraket" (alles van je groep beheerst) houdt zijn naam.
   - Op elk adres behalve rekenjerot.nl toont de app een label TEST.
@@ -231,7 +231,7 @@ Meer korte rekenspelletjes en oefenvormen. Later eventueel de leerkrachtomgeving
   - Accounts staan live op rekenjerot.nl.
   - Fase 3 vervalt: de app blijft eenvoudig.
 - **2026-12-30 — Icoon en delen**
-  - Logo: een eigen getekende rottende zombie met zichtbare hersenen, met een + en een × als ogen. Het voorbeeldplaatje van Maarten is alleen als idee gebruikt, niet overgenomen (waarschijnlijk van een stockbureau).
+  - Logo: een eigen getekende rottende zombie met zichtbare hersenen, met een + en een × als ogen, met diepte en schaduw zodat hij bij de emoji-maatjes past. Het voorbeeldplaatje van Maarten is alleen als idee gebruikt, niet overgenomen (waarschijnlijk van een stockbureau).
   - Deelknop alleen op de plekken voor volwassenen, zonder bijhouden wie er deelt. Deelt altijd rekenjerot.nl. Eén knop "Delen" die het deelmenu van het apparaat opent; kan dat niet (geen https, of een browser zonder deelmenu), dan kopieert hij de link.
   - Nieuwe rekenspelletjes worden een aparte fase (fase 4).
   - Vormgeving: knoppen en kaarten met een knop staan altijd in het midden, op telefoon én computer. Lijsten (oefeningen, kinderen) blijven links uitgelijnd, want dat leest makkelijker.
