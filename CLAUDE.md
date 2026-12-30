@@ -66,6 +66,7 @@ js/profiel.js         formulier met naam, groep, methode en maatje (kind én vol
 js/server.js          verbinding met Supabase; het enige bestand dat met de server praat
 js/sync.js            synchroniseren tussen apparaat en account (uitleg staat bovenin)
 js/kiezen.js          "Wie gaat er rekenen?" op een apparaat met meer kinderen
+js/privacy.js         de privacyverklaring (#/privacy). Aanpassen zodra we iets anders bewaren of een andere dienst gebruiken
 js/account.js         omgeving voor ouders en verzorgers (#/account): ouderpoort, inloggen, pincode, kinderen
 js/vendor/supabase.js het Supabase-programma (supabase-js 2.120.0), niet zelf aanpassen
 js/speler.js          de sommen-speler (WIDGETS per vraagtype, runSession)
@@ -221,3 +222,7 @@ Meer korte rekenspelletjes en oefenvormen. Later eventueel de leerkrachtomgeving
   - Koppelen: code maken in het account, invullen via "Ik heb een koppelcode" (`#/koppelen`). Daar is geen ouderpoort voor nodig, want zonder geldige code gebeurt er niets.
   - "Dit is hetzelfde kind": voortgang van een los kind wordt opgeteld bij een kind uit het account; naam, groep en maatje komen uit het account. Vooraf komt er een kopie onder `rekenjerot-v4-voor-samenvoegen`.
   - Uitloggen (of ontkoppelen op het apparaat zelf) is één knop, zonder keuze: eerst gaat alles naar het account, daarna gaan de kinderen uit het account van het apparaat. Opnieuw inloggen zet ze terug. Lukt het versturen niet (geen internet), dan wordt er niet uitgelogd. Ontkoppel je een apparaat op afstand, dan blijven de kinderen daar wel staan.
+- **2026-12-30 — Stap 2e: privacyverklaring**
+  - Pagina `#/privacy`, met een verwijzing op de pagina voor ouders, verzorgers en leerkrachten, bij het inloggen en in het account. Naam en contactadres staan in `js/config.js`; een test faalt zolang ze ontbreken.
+  - Beide databases staan in **Ierland** (eu-west-1). De verwerkersovereenkomsten van Supabase en Lettermint gelden automatisch met hun voorwaarden. GitHub Pages legt IP-adressen van bezoekers vast.
+  - Zolang verwijderen nog niet in de app kan (fase 3), staat in de verklaring dat het per mail kan, met antwoord binnen een maand. Maarten verwijdert het account dan in Supabase (Authentication → Users); de rest verdwijnt vanzelf mee.

@@ -59,3 +59,12 @@
 
 #uit { justify-items: center; }
 #uit p:not(.melding-fout) { margin: 0; text-align: center; }
+
+/* privacyverklaring */
+.privacy h2 { margin-top: 1.4em; }
+.privacy .tabel { overflow-x: auto; }
+.privacy table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+.privacy th, .privacy td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); }
+.privacy .kind { flex-wrap: nowrap; align-items: flex-start; font-size: 1rem; }
+.privacy .kind .emoji { font-size: 2rem; }
+.privacy a { overflow-wrap: anywhere; }

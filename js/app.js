@@ -11,6 +11,7 @@ import { leegProfiel, leesProfiel, profielVelden } from './profiel.js';
 import { vergrendel, viewAccount, viewKoppelen } from './account.js';
 import { meerKinderen, moetKiezen, opnieuwKiezen, viewKiezen } from './kiezen.js';
 import { startSync } from './sync.js';
+import { viewPrivacy } from './privacy.js';
 import { aantal, aantalSterren, addStars, bewaarToets, dagenOpRij, gradeStars, inGroep, langsteDagenOpRij, mastery, starStr, tel, today, touchDay } from './voortgang.js';
 import { runSession } from './speler.js';
 
@@ -30,7 +31,7 @@ function route() {
   document.body.dataset.view = view || 'home';
   $('#back').hidden = !view;
   if (view !== 'account') vergrendel();   // de omgeving voor ouders en verzorgers gaat op slot zodra je weggaat
-  const voorVolwassenen = ['ouders', 'account', 'koppelen'].includes(view);
+  const voorVolwassenen = ['ouders', 'account', 'koppelen', 'privacy'].includes(view);
   if (!voorVolwassenen) {
     if (moetKiezen()) { $('#back').hidden = true; return viewKiezen(route); }
     if (!S.profile && view !== 'profiel') return viewProfile(true);
@@ -38,11 +39,11 @@ function route() {
   }
   const views = {
     oefenen: viewMenu, cat: viewCat, sessie: viewSessie, methoden: viewMethoden, koppeling: viewKoppeling,
-    spellen: viewSpellen, spel: viewSpel, voortgang: viewVoortgang, profiel: () => viewProfile(false), ouders: viewOuders, account: viewAccount, koppelen: viewKoppelen
+    spellen: viewSpellen, spel: viewSpel, voortgang: viewVoortgang, profiel: () => viewProfile(false), ouders: viewOuders, account: viewAccount, koppelen: viewKoppelen, privacy: viewPrivacy
   };
   (views[view] || viewHome)(parts.slice(1), params);
   updateTop();
-  if (!['sessie', 'spel', 'account', 'koppelen'].includes(view)) misschienInstallMelding();
+  if (!['sessie', 'spel', 'account', 'koppelen', 'privacy'].includes(view)) misschienInstallMelding();
   window.scrollTo(0, 0);
   app.focus({ preventScroll: true });
 }
@@ -367,7 +368,7 @@ function viewOuders() {
     <li><b>Toetstraining</b>: oefenen per onderdeel van Cito LIB (M3 t/m E7 en doorstroomtoets) en IEP.</li></ul>
     <p>Elke oefening is een link: deel bijvoorbeeld de link van een oefensessie met een leerling.</p>
     <h2>Beheerst</h2><p>Een soort som telt als <b>beheerst</b> als het kind er van de laatste 8 of meer pogingen minstens 80% in één keer goed had.</p>
-    <h2>Privacy</h2><p><b>Zonder account</b> blijft alles op dit apparaat en gaat er geen voortgang naar internet. Een account is niet verplicht.</p><p><b>Met een account</b> bewaren we je e-mailadres en van elk kind de voornaam of bijnaam, het maatje, de groep, de rekenmethode en de voortgang. Verder niets. Er zijn geen advertenties en we volgen niemand.</p>
+    <h2>Privacy</h2><p><b>Zonder account</b> blijft alles op dit apparaat en gaat er geen voortgang naar internet. Een account is niet verplicht.</p><p><b>Met een account</b> bewaren we je e-mailadres en van elk kind de voornaam of bijnaam, het maatje, de groep, de rekenmethode en de voortgang. Er zijn geen advertenties en we volgen niemand.</p><p>Alles staat in onze <a href="#/privacy">privacyverklaring</a>.</p>
     <h2>Installeren</h2><p>${NAAM} werkt ook offline. Installeer de app via het menu van je browser ("App installeren" of "Zet op beginscherm").</p>
     <p class="small muted">${NAAM} is niet verbonden aan de genoemde uitgevers of toetsmakers. De koppeling met methodes is een hulpmiddel; controleer bij twijfel met de editie die op school wordt gebruikt.</p></article>`;
 }

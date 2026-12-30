@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { naarRij, nieuwKind } from '../js/kind.js';
 import { Melding, vertaalFout } from '../js/server.js';
+import { CONTACT_MAIL, VERANTWOORDELIJKE } from '../js/config.js';
 
 export function testServer() {
   const fouten = [];
@@ -23,6 +24,9 @@ export function testServer() {
   for (let i = 0; i < 50; i++) kind.history.push({ id: 'x'.repeat(36), t: 1e12, title: 'y'.repeat(80), score: 10, total: 10, cijfer: 10, date: '2026-01-01', sec: 100 });
   const lengte = JSON.stringify(naarRij(kind, 'o1').voortgang).length;
   verwacht(lengte < 150000, `volle voortgang is te groot voor de database (${lengte})`);
+
+  /* accounts mogen niet online zonder dat duidelijk is wie verantwoordelijk is */
+  verwacht(VERANTWOORDELIJKE && /^\S+@\S+\.\S+$/.test(CONTACT_MAIL), 'privacyverklaring: naam of contactadres ontbreekt nog (js/config.js)');
 
   /* elke fout wordt een Melding in gewoon Nederlands */
   const origineel = console.error; console.error = () => {};

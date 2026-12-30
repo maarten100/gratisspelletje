@@ -124,7 +124,7 @@ function toonEmail(email = '') {
     <p>${nieuwePin ? 'Log opnieuw in met je e-mailadres. Daarna kies je een nieuwe pincode.' : 'Vul je e-mailadres in. Je krijgt een mail met een code. Een wachtwoord is niet nodig.'}</p>
     <form id="f"><label>Je e-mailadres<input type="email" name="email" required autocomplete="email" value="${esc(email)}" autofocus></label>
     ${foutHTML}<button class="btn big primary" type="submit">Stuur mij een code</button></form>
-    ${nieuwePin ? '' : '<p class="small muted">Met een account bewaar je de voortgang van je kind. We gebruiken je e-mailadres alleen om je te laten inloggen.</p>'}`);
+    ${nieuwePin ? '' : '<p class="small muted">Met een account bewaar je de voortgang van je kind. We gebruiken je e-mailadres alleen om je te laten inloggen. Lees onze <a href="#/privacy">privacyverklaring</a>.</p>'}`);
   if (gekoppeld) formulier('#uit', uitloggen);
   formulier('#f', async f => {
     const adres = f.email.value.trim(), nu = beurt;
@@ -237,7 +237,7 @@ function toonOverzicht(wie, account, kinderen) {
     ${kinderen.length < 10 ? '<a class="btn" href="#/account/nieuw">+ Kind toevoegen</a>' : ''}
     ${kinderen.length ? `<section class="overzetten"><span class="emoji">📱</span><div><b>Ook op een ander apparaat oefenen?</b><small>Koppel een tablet, telefoon of computer met een code. De voortgang blijft op alle apparaten gelijk.</small></div><a class="btn primary" href="#/account/koppelen">Apparaat koppelen</a></section>` : ''}
     ${donatieHTML()}
-    <hr><p class="small muted">Ingelogd als ${esc(wie.email)}</p>
+    <hr><p class="small muted">Ingelogd als ${esc(wie.email)} · <a href="#/privacy">Privacyverklaring</a></p>
     <div class="row"><a class="btn" href="#/account/pincode">Pincode wijzigen</a></div>
     <form id="uit">${foutHTML}<button class="btn" type="submit">Uitloggen</button></form><p class="small muted">${UIT_UITLEG}</p>`);
   formulier('#uit', uitloggen);
