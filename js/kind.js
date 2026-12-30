@@ -16,6 +16,7 @@
      tellers: { apparaat: { stars, practice, tests, perfect, games, timed } }
                                  sterren en tellers houdt elk apparaat apart bij (zie samenvoegen)
      sound, filter               alleen voor dit apparaat; gaan niet mee naar andere apparaten
+     sync                        alleen voor dit apparaat, en alleen als het kind in een account staat (zie sync.js)
    }
 
    SAMENVOEGREGELS (als twee apparaten los van elkaar geoefend hebben):
@@ -111,7 +112,7 @@ export function aanvullenKind(k) {
   return s;
 }
 
-/* ---------- naar de server ---------- */
+/* ---------- van en naar de server ---------- */
 /* De rij voor de tabel "kinderen". Geluid en filter horen bij het apparaat en gaan niet mee. */
 export function naarRij(kind, ouderId) {
   const k = aanvullenKind(kind), p = k.profile;
@@ -121,9 +122,28 @@ export function naarRij(kind, ouderId) {
   };
 }
 
+export const vanRij = rij => aanvullenKind({
+  ...rij.voortgang, id: rij.id, profielTijd: +rij.profiel_tijd || 0,
+  profile: { name: rij.naam, groep: rij.groep, avatar: rij.avatar, methode: rij.methode }
+});
+/* Tekst met een vaste volgorde van de velden (de database bewaart velden in een eigen volgorde) */
+const vast = x => JSON.stringify(x, (_, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
+/* Is alles wat naar de server gaat bij deze twee gelijk? */
+export const zelfdeInhoud = (a, b) => !!a.profile === !!b.profile && (!a.profile || vast(naarRij(a, '')) === vast(naarRij(b, '')));
+
 /* ---------- samenvoegen ---------- */
 /* Vaste volgorde bij gelijkspel, zodat samenvoegen(a, b) en samenvoegen(b, a) hetzelfde opleveren */
-const kiesVast = (a, b) => (JSON.stringify(a) >= JSON.stringify(b) ? a : b);
+const kiesVast = (a, b) => (vast(a) >= vast(b) ? a : b);
+/* alleen wat gedeeld wordt telt bij het kiezen, niet geluid, filter of sync */
+const gedeeldDeel = ({ sound, filter, sync, ...rest }) => rest;
+
+/* "Dit is hetzelfde kind": voeg de voortgang van een los kind op dit apparaat toe aan een kind uit het account.
+   Naam, groep en maatje komen uit het account. Beide kinderen kunnen tellers van ditzelfde apparaat
+   hebben; die van het losse kind krijgen daarom een eigen naam, zodat ze worden opgeteld. */
+export function voegLosKindToe(kind, los) {
+  const tellers = Object.fromEntries(Object.entries(los.tellers).map(([a, t]) => [a + '~' + los.id.slice(0, 8), t]));
+  return { ...voegSamen(kind, { ...los, id: kind.id, tellers, profile: kind.profile, profielTijd: kind.profielTijd }), sync: kind.sync };
+}
 
 function perSleutel(a, b, kies) {
   const uit = {};
@@ -140,7 +160,7 @@ export function voegSamen(hier, daar) {
 
   /* profiel: de laatste wijziging telt */
   const profielBron = hier.profielTijd !== daar.profielTijd ? (hier.profielTijd > daar.profielTijd ? hier : daar)
-    : kiesVast(hier, daar) === hier ? hier : daar;
+    : vast(gedeeldDeel(hier)) >= vast(gedeeldDeel(daar)) ? hier : daar;
   uit.profile = profielBron.profile; uit.profielTijd = profielBron.profielTijd;
   if (!uit.profile) { uit.profile = hier.profile || daar.profile; }
 
@@ -167,5 +187,6 @@ export function voegSamen(hier, daar) {
   uit.tellers = perSleutel(hier.tellers, daar.tellers, (x, y) => Object.fromEntries(TELLERS.map(n => [n, Math.max(+x[n] || 0, +y[n] || 0)])));
   /* alleen voor dit apparaat */
   uit.sound = hier.sound; uit.filter = hier.filter;
+  if (hier.sync) uit.sync = hier.sync;
   return uit;
 }

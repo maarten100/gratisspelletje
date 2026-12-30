@@ -57,10 +57,11 @@ async function vraag(maak) {
 }
 
 /* ---------- inloggen ---------- */
-/* De ingelogde ouder of verzorger ({ id, email }), of null */
+const sessie = async () => (await vraag(k => k.auth.getSession())).session;
+/* De ingelogde ouder of verzorger ({ id, email }), of null. Een gekoppeld apparaat heeft geen e-mail en telt niet. */
 export async function ingelogd() {
-  const { session } = await vraag(k => k.auth.getSession());
-  return session ? { id: session.user.id, email: session.user.email } : null;
+  const s = await sessie();
+  return s && !s.user.is_anonymous ? { id: s.user.id, email: s.user.email } : null;
 }
 export const stuurCode = email => vraag(k => k.auth.signInWithOtp({ email, options: { shouldCreateUser: true } }));
 export const controleerCode = (email, code) => vraag(k => k.auth.verifyOtp({ email, token: code, type: 'email' }));
@@ -72,9 +73,9 @@ export async function logUit() {
 
 /* ---------- account ---------- */
 /* { id, naam } of null als het account nog niet is ingericht. Het apparaat onthoudt dat er een account is. */
-export async function leesAccount(id) {
-  const rij = await vraag(k => k.from('ouders').select('id, naam').eq('id', id).maybeSingle());
-  zetApparaatInstelling('account', rij ? { id: rij.id, naam: rij.naam } : null);
+export async function leesAccount(soort = 'ouder') {
+  const rij = await vraag(k => k.from('ouders').select('id, naam').maybeSingle());   // de database geeft alleen het eigen gezin
+  zetApparaatInstelling('account', rij ? { id: rij.id, naam: rij.naam, soort } : null);
   return rij;
 }
 export const maakAccount = (id, naam) => vraag(k => k.from('ouders').insert({ id, naam }));
@@ -84,6 +85,38 @@ export const heeftPin = () => vraag(k => k.rpc('heeft_pin'));
 export const controleerPin = pin => vraag(k => k.rpc('controleer_pin', { pin }));
 export const zetPin = nieuw => vraag(k => k.rpc('zet_pin', { nieuw }));
 export const wijzigPin = (oud, nieuw) => vraag(k => k.rpc('zet_pin', { nieuw, oud }));
+
+/* ---------- apparaten koppelen ---------- */
+export const maakKoppelcode = () => vraag(k => k.rpc('maak_koppelcode'));
+/* Op het andere apparaat: het krijgt een eigen inlog zonder e-mail, die alleen bij dit gezin kan */
+export async function koppelMetCode(code) {
+  if (!await sessie()) await vraag(k => k.auth.signInAnonymously());
+  if (!await vraag(k => k.rpc('gebruik_koppelcode', { code }))) throw new Melding('Deze koppelcode klopt niet of is verlopen. Maak in het account een nieuwe.');
+  return leesAccount('apparaat');
+}
+export const leesApparaten = () => vraag(k => k.from('apparaten').select('user_id, gekoppeld_op').order('gekoppeld_op'));
+export const ontkoppel = userId => vraag(k => k.from('apparaten').delete().eq('user_id', userId));
+/* Dit apparaat zelf ontkoppelen */
+export async function ontkoppelDit() {
+  const s = await sessie();
+  if (s?.user.is_anonymous) await ontkoppel(s.user.id);
+  await logUit();
+}
+
+/* ---------- synchroniseren (zie sync.js) ---------- */
+/* Hoort dit apparaat nog bij een account? */
+export async function magSynchroniseren() {
+  const s = await sessie();
+  return !!s && !!await leesAccount(s.user.is_anonymous ? 'apparaat' : 'ouder');
+}
+export const leesVersies = () => vraag(k => k.from('kinderen').select('id, versie'));
+export const leesKind = id => vraag(k => k.from('kinderen').select('id, naam, avatar, groep, methode, profiel_tijd, voortgang, versie').eq('id', id).maybeSingle());
+/* Verstuur, maar alleen als de server nog op deze versie staat. Geeft de nieuwe versie, of null. */
+export async function werkBij(kind, versie) {
+  const { id, ouder_id, ...velden } = naarRij(kind, null);
+  const rijen = await vraag(k => k.from('kinderen').update(velden).eq('id', id).eq('versie', versie).select('versie'));
+  return rijen.length ? rijen[0].versie : null;
+}
 
 /* ---------- kinderen ---------- */
 export const leesKinderen = () => vraag(k => k.from('kinderen').select('id, naam, avatar, groep, methode').order('aangemaakt_op'));

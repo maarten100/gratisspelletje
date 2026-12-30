@@ -64,6 +64,8 @@ js/scherm.js          $, $$, esc, fr, geluid, confetti, bovenbalk
 js/installeren.js     installeren of bladwijzer: blokje op start en melding, per browser
 js/profiel.js         formulier met naam, groep, methode en maatje (kind én volwassene)
 js/server.js          verbinding met Supabase; het enige bestand dat met de server praat
+js/sync.js            synchroniseren tussen apparaat en account (uitleg staat bovenin)
+js/kiezen.js          "Wie gaat er rekenen?" op een apparaat met meer kinderen
 js/account.js         omgeving voor ouders en verzorgers (#/account): ouderpoort, inloggen, pincode, kinderen
 js/vendor/supabase.js het Supabase-programma (supabase-js 2.120.0), niet zelf aanpassen
 js/speler.js          de sommen-speler (WIDGETS per vraagtype, runSession)
@@ -90,13 +92,13 @@ tools/server.mjs      npm start → http://localhost:8000
 5. PWA: alle bestanden staan in de offline-lijst, alle iconen bestaan.
 6. Installeren: elke browser krijgt de juiste uitleg.
 7. Accounts: wat we versturen past bij de database, foutmeldingen zijn begrijpelijk.
+8. Synchroniseren: twee apparaten en een nagebootste server, met wegvallend internet en gelijktijdig versturen.
 
 ### Nog open
 - **Mail ontvangen op @rekenjerot.nl werkt niet:** het MX-record wijst naar `@`, en dat is GitHub Pages, geen mailserver. Versturen (via Lettermint) werkt wel. Oplossen als er een contactadres komt, bijvoorbeeld voor de privacyverklaring (stap 2e).
 - **Supabase zet een gratis project in slaap na een week zonder gebruik.** Wakker maken: dashboard → project → Restore. Vóór de lancering bedenken hoe productie wakker blijft.
-- **Stap 2c nog niet live zetten op rekenjerot.nl.** De voortgang wordt één keer naar het account gekopieerd; bijwerken tussen apparaten komt pas in stap 2d. De melding aan het kind belooft dat wel al.
-- Voor stap 2d: op een tweede apparaat moet je lokale voortgang kunnen samenvoegen met een kind dat al in het account staat, in plaats van een dubbel kind te maken.
-- Een kind uit het account verwijderen komt in fase 3.
+- Een kind uit het account verwijderen, en de voortgang wissen van een kind dat in een account staat, komen in fase 3. Tot die tijd is de wisknop bij zo'n kind verborgen (anders zou synchroniseren alles terughalen).
+- **Accounts pas live op rekenjerot.nl als de privacyverklaring er is (stap 2e).**
 
 ## Omgevingen
 
@@ -207,8 +209,15 @@ Meer korte rekenspelletjes en oefenvormen. Later eventueel de leerkrachtomgeving
 - **2026-12-30 — Stap 2c: inloggen en kindprofielen**
   - Alles voor ouders en verzorgers staat onder `#/account`. Zodra je weggaat, gaat het weer op slot. Niet ingelogd: ouderpoort (3 seconden drukken), e-mail, code. Ingelogd: pincode.
   - Na inloggen met een mailcode is de pincode niet nodig. "Pincode vergeten" = opnieuw inloggen en een nieuwe kiezen.
-  - Er gaat pas voortgang naar de server als de ouder of verzorger op "Bewaren in mijn account" tikt. Uitloggen wist niets op het apparaat.
+  - Er gaat pas voortgang naar de server als de ouder of verzorger op "Bewaren in mijn account" tikt. (Uitloggen: zie stap 2d.)
   - Het Supabase-programma laadt pas als iemand `#/account` opent. Zonder account gaat er niets naar de server.
   - Melding "Wil je je sterren bewaren?" op het startscherm: na 5 keer oefenen, na "Later" pas weer na 7 dagen (`js/config.js`).
   - Donatieblok met het regenbooglogo van bunq (gebruik is volgens Maarten toegestaan) in het overzicht voor ouders en verzorgers. Groep 1 en 2 hebben een eigen kleur (`--g1`, `--g2`); eerst werden die knoppen wit.
   - Lettermint heeft het account goedgekeurd: inlogcodes komen nu bij iedereen aan.
+- **2026-12-30 — Stap 2d: synchroniseren en koppelen**
+  - Synchroniseren gebeurt bij het openen, een minuut na een wijziging, als de app naar de achtergrond gaat of weer in beeld komt, en als er weer internet is. Een apparaat haalt alleen op wat veranderd is.
+  - Versturen kan alleen op de versie die het apparaat kent; anders eerst ophalen en samenvoegen. Zo overschrijven apparaten elkaar nooit.
+  - Bij meer kinderen vraagt de app bij elke start "Wie gaat er rekenen?". Wisselen kan met "Iemand anders?" op het startscherm.
+  - Koppelen: code maken in het account, invullen via "Ik heb een koppelcode" (`#/koppelen`). Daar is geen ouderpoort voor nodig, want zonder geldige code gebeurt er niets.
+  - "Dit is hetzelfde kind": voortgang van een los kind wordt opgeteld bij een kind uit het account; naam, groep en maatje komen uit het account. Vooraf komt er een kopie onder `rekenjerot-v4-voor-samenvoegen`.
+  - Uitloggen (of ontkoppelen op het apparaat zelf) is één knop, zonder keuze: eerst gaat alles naar het account, daarna gaan de kinderen uit het account van het apparaat. Opnieuw inloggen zet ze terug. Lukt het versturen niet (geen internet), dan wordt er niet uitgelogd. Ontkoppel je een apparaat op afstand, dan blijven de kinderen daar wel staan.

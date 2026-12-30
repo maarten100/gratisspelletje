@@ -4,13 +4,17 @@
    1. niet ingelogd → ouderpoort (knop 3 seconden ingedrukt houden) → e-mail → code uit de mail
    2. eerste keer   → naam → pincode kiezen
    3. wel ingelogd  → pincode
-   4. overzicht     → kinderen, voortgang van dit apparaat bewaren, pincode wijzigen, uitloggen
+   4. overzicht     → kinderen, voortgang van dit apparaat bewaren, apparaat koppelen, pincode wijzigen, uitloggen
+
+   Een ander apparaat koppelen kan zonder e-mail, met een koppelcode: #/koppelen (viewKoppelen).
 
    Zodra je de omgeving verlaat, gaat hij weer op slot (vergrendel). */
 import { NAAM, DONATIE_BEDRAGEN, DONATIE_LINK } from './config.js';
 import { $, esc } from './scherm.js';
-import { S, save } from './opslag.js';
-import { nieuwKind, sterren } from './kind.js';
+import { S, apparaatInstelling, geefKind, haalKindWeg, kinderenHier, maakReservekopie, vergeetSync, wisReservekopie, zetKind } from './opslag.js';
+import { nieuwKind, sterren, voegLosKindToe } from './kind.js';
+import { opnieuwKiezen } from './kiezen.js';
+import { syncNu } from './sync.js';
 import { leegProfiel, leesProfiel, profielVelden, VOOR_VOLWASSENE } from './profiel.js';
 import * as server from './server.js';
 
@@ -72,14 +76,17 @@ export function viewAccount([deel, id]) {
 /* Ingelogd en van het slot: is het account al helemaal ingericht? */
 function naInloggen(wie, deel, id) {
   laden(async () => {
-    const [account, pin] = await Promise.all([server.leesAccount(wie.id), server.heeftPin()]);
-    return { account, pin, kinderen: account ? await server.leesKinderen() : [] };
-  }, ({ account, pin, kinderen }) => {
+    const [account, pin] = await Promise.all([server.leesAccount(), server.heeftPin()]);
+    if (!account) return { account, pin, kinderen: [] };
+    await syncNu();   // dan staan alle kinderen ook op dit apparaat
+    return { account, pin, kinderen: await server.leesKinderen(), apparaten: deel === 'koppelen' ? await server.leesApparaten() : [] };
+  }, ({ account, pin, kinderen, apparaten }) => {
     if (!account) return toonNaam(wie);
     if (!pin || nieuwePin) return toonNieuwePin(wie);
     if (deel === 'nieuw') return toonKind(account, null);
     if (deel === 'kind') { const k = kinderen.find(x => x.id === id); if (k) return toonKind(account, k); }
     if (deel === 'pincode') return toonWijzigPin();
+    if (deel === 'koppelen') return toonKoppelen(apparaten);
     toonOverzicht(wie, account, kinderen);
   });
 }
@@ -90,7 +97,8 @@ function toonPoort() {
   scherm(`<div class="emoji huge">🔒</div><h1>Voor ouders en verzorgers</h1>
     <p>Ben je een kind? Vraag dan je ouder of verzorger om te helpen.</p>
     <p>Ben je een ouder of verzorger? Houd de knop <b>3 seconden</b> ingedrukt.</p>
-    <button class="btn big primary poort" id="poort"><span>Ingedrukt houden</span></button>`);
+    <button class="btn big primary poort" id="poort"><span>Ingedrukt houden</span></button>
+    ${apparaatInstelling('account') ? '' : '<p><a href="#/koppelen">Ik heb een koppelcode</a></p>'}`);
   const knop = $('#poort'), nu = beurt;
   let klok = null;
   const los = () => { clearTimeout(klok); klok = null; knop.classList.remove('vol'); };
@@ -110,11 +118,14 @@ function toonPoort() {
 
 /* ---------- inloggen met een code ---------- */
 function toonEmail(email = '') {
-  scherm(`<h1>${nieuwePin ? 'Nieuwe pincode' : 'Inloggen of account maken'}</h1>
+  const account = apparaatInstelling('account'), gekoppeld = account?.soort === 'apparaat';
+  scherm(`${gekoppeld ? `<section class="overzetten"><span class="emoji">🔗</span><div><b>Gekoppeld met het account van ${esc(account.naam)}</b><small>De voortgang op dit apparaat wordt vanzelf bijgewerkt. Je hoeft hier niet in te loggen.</small></div>
+      <form id="uit">${foutHTML}<button class="btn" type="submit">Ontkoppelen</button><p class="small muted">${UIT_UITLEG}</p></form></section>` : ''}<h1>${nieuwePin ? 'Nieuwe pincode' : 'Inloggen of account maken'}</h1>
     <p>${nieuwePin ? 'Log opnieuw in met je e-mailadres. Daarna kies je een nieuwe pincode.' : 'Vul je e-mailadres in. Je krijgt een mail met een code. Een wachtwoord is niet nodig.'}</p>
     <form id="f"><label>Je e-mailadres<input type="email" name="email" required autocomplete="email" value="${esc(email)}" autofocus></label>
     ${foutHTML}<button class="btn big primary" type="submit">Stuur mij een code</button></form>
     ${nieuwePin ? '' : '<p class="small muted">Met een account bewaar je de voortgang van je kind. We gebruiken je e-mailadres alleen om je te laten inloggen.</p>'}`);
+  if (gekoppeld) formulier('#uit', uitloggen);
   formulier('#f', async f => {
     const adres = f.email.value.trim(), nu = beurt;
     await server.stuurCode(adres);
@@ -180,7 +191,7 @@ function toonPin() {
     <form id="f">${pinInvoer('pin', 'Je pincode', 'autofocus')}
     ${foutHTML}<button class="btn big primary" type="submit">Openen</button></form>
     <button class="linkknop" id="vergeten">Pincode vergeten?</button>`);
-  $('#vergeten').addEventListener('click', () => laden(server.logUit, () => { nieuwePin = poortOpen = true; toonEmail(); }));
+  $('#vergeten').addEventListener('click', () => laden(async () => { await syncNu(); await server.logUit(); }, () => { nieuwePin = poortOpen = true; toonEmail(); }));
   formulier('#f', async f => {
     const nu = beurt;
     f.pin.select();
@@ -217,25 +228,104 @@ function donatieHTML() {
 
 /* ---------- 4. overzicht ---------- */
 function toonOverzicht(wie, account, kinderen) {
-  const hier = S.profile && !kinderen.some(k => k.id === S.id);
-  const n = sterren(S);
+  const los = kinderenHier().filter(k => k.profile && !kinderen.some(x => x.id === k.id));
   scherm(`<h1>Hallo ${esc(account.naam)}</h1>
-    ${hier ? `<section class="overzetten"><span class="emoji">${esc(S.profile.avatar)}</span><div><b>Voortgang van ${esc(S.profile.name)} bewaren?</b>
-      <small>Op dit apparaat staan ${n === 1 ? '1 ster' : n + ' sterren'} van ${esc(S.profile.name)}, groep ${S.profile.groep}. Bewaar ze in je account als kindprofiel. Op dit apparaat verandert er niets.</small></div>
-      <form id="over">${foutHTML}<button class="btn primary" type="submit">Bewaren in mijn account</button></form></section>` : ''}
+    ${los.map((k, i) => losHTML(k, i, kinderen)).join('')}
     <h2>Kinderen</h2>
-    ${kinderen.length ? `<ul class="kinderen">${kinderen.map(k => `<li><a href="#/account/kind/${k.id}"><span class="emoji">${esc(k.avatar)}</span><span><b>${esc(k.naam)}</b><small>Groep ${k.groep}${k.id === S.id ? ' · oefent op dit apparaat' : ''}</small></span><span class="wijzig">Wijzigen</span></a></li>`).join('')}</ul>`
+    ${kinderen.length ? `<ul class="kinderen">${kinderen.map(k => `<li><a href="#/account/kind/${k.id}"><span class="emoji">${esc(k.avatar)}</span><span><b>${esc(k.naam)}</b><small>Groep ${k.groep} · ⭐ ${geefKind(k.id) ? sterren(geefKind(k.id)) : 0}</small></span><span class="wijzig">Wijzigen</span></a></li>`).join('')}</ul>`
       : '<p class="muted">Er staan nog geen kinderen in je account.</p>'}
     ${kinderen.length < 10 ? '<a class="btn" href="#/account/nieuw">+ Kind toevoegen</a>' : ''}
+    ${kinderen.length ? `<section class="overzetten"><span class="emoji">📱</span><div><b>Ook op een ander apparaat oefenen?</b><small>Koppel een tablet, telefoon of computer met een code. De voortgang blijft op alle apparaten gelijk.</small></div><a class="btn primary" href="#/account/koppelen">Apparaat koppelen</a></section>` : ''}
     ${donatieHTML()}
     <hr><p class="small muted">Ingelogd als ${esc(wie.email)}</p>
-    <div class="row"><a class="btn" href="#/account/pincode">Pincode wijzigen</a><button class="btn" id="uit">Uitloggen</button></div>`);
-  if (hier) formulier('#over', async () => {
+    <div class="row"><a class="btn" href="#/account/pincode">Pincode wijzigen</a></div>
+    <form id="uit">${foutHTML}<button class="btn" type="submit">Uitloggen</button></form><p class="small muted">${UIT_UITLEG}</p>`);
+  formulier('#uit', uitloggen);
+  los.forEach((k, i) => formulier('#over' + i, async f => {
     const nu = beurt;
-    await server.bewaarKind(S, account.id);
+    await bewaarLosKind(k.id, f.doel.value, account.id);
     if (nu === beurt) naarOverzicht();
+  }));
+}
+/* Een kind dat wel op dit apparaat staat, maar niet in het account */
+function losHTML(k, i, kinderen) {
+  const n = sterren(k), naam = esc(k.profile.name);
+  const zelfde = kinderen.find(x => x.naam.toLowerCase() === k.profile.name.toLowerCase());
+  return `<section class="overzetten"><span class="emoji">${esc(k.profile.avatar)}</span><div><b>Voortgang van ${naam} bewaren?</b>
+      <small>Op dit apparaat staan ${n === 1 ? '1 ster' : n + ' sterren'} van ${naam}, groep ${k.profile.groep}. Dit kind staat nog niet in je account.</small></div>
+    <form id="over${i}">${kinderen.length ? `<label>Wie is dit?<select name="doel"><option value="">Een nieuw kind</option>${kinderen.map(x => `<option value="${x.id}" ${x === zelfde ? 'selected' : ''}>Dit is ${esc(x.naam)} (voeg de voortgang samen)</option>`).join('')}</select></label>` : '<input type="hidden" name="doel" value="">'}
+    ${foutHTML}<button class="btn primary" type="submit">Bewaren in mijn account</button></form></section>`;
+}
+async function bewaarLosKind(id, doel, ouderId) {
+  if (!doel) {
+    await server.bewaarKind(geefKind(id), ouderId);
+    await syncNu(); return;
+  }
+  await syncNu();                                   // eerst de nieuwste versie van het kind uit het account
+  const kind = geefKind(doel);
+  if (!kind?.sync) throw new server.Melding('Dit kind staat niet meer in je account.');
+  maakReservekopie();
+  const samen = voegLosKindToe(kind, geefKind(id));
+  samen.sync = { ...kind.sync, vuil: true };
+  const oefendeNu = S.id === id;
+  zetKind(samen); haalKindWeg(id);
+  if (oefendeNu) opnieuwKiezen();
+  await syncNu();
+}
+
+/* ---------- uitloggen of ontkoppelen ---------- */
+/* De kinderen uit het account gaan van dit apparaat; na opnieuw inloggen staan ze er weer.
+   Eerst gaat alles naar het account. Lukt dat niet, dan loggen we niet uit, zodat er niets kwijtraakt.
+   Kinderen die niet in het account staan, blijven op het apparaat. */
+const UIT_UITLEG = 'De kinderen staan dan niet meer op dit apparaat. In het account blijft alles bewaard.';
+async function uitloggen() {
+  const gekoppeld = apparaatInstelling('account')?.soort === 'apparaat';
+  await syncNu();
+  const uitAccount = kinderenHier().filter(k => k.sync);
+  if (uitAccount.some(k => k.sync.vuil)) throw new server.Melding('Nog niet alles staat in het account. Probeer het zo nog een keer.');
+  if (gekoppeld) await server.ontkoppelDit(); else await server.logUit();
+  for (const k of uitAccount) haalKindWeg(k.id);
+  wisReservekopie(); vergeetSync(); opnieuwKiezen(); vergrendel();
+  location.hash = '#/';
+}
+
+/* ---------- apparaat koppelen ---------- */
+function toonKoppelen(apparaten) {
+  scherm(`<h1>Apparaat koppelen</h1>
+    <ol class="stappen"><li>Open <b>${esc(location.host)}</b> op het andere apparaat.</li><li>Tik onderaan op <b>Ik heb een koppelcode</b>.</li><li>Vul daar deze code in:</li></ol>
+    <p class="koppelcode" id="code" aria-live="polite">····-····</p><p class="small muted">10 minuten geldig, voor één apparaat.</p>
+    <form id="f">${foutHTML}<button class="btn primary" type="submit">Maak een code</button></form>
+    ${apparaten.length ? `<h2>Gekoppelde apparaten</h2><ul class="kinderen">${apparaten.map(a => `<li class="apparaat"><span class="emoji">📱</span><span><b>Gekoppeld op ${new Date(a.gekoppeld_op).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })}</b><small>${new Date(a.gekoppeld_op).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })} uur</small></span><button class="btn" data-los="${esc(a.user_id)}">Ontkoppelen</button></li>`).join('')}</ul>
+      <p class="small muted">Na het ontkoppelen blijven de kinderen op dat apparaat staan, maar de voortgang wordt er niet meer bijgewerkt.</p>` : ''}
+    <a href="#/account">Terug</a>`);
+  formulier('#f', async f => {
+    const nu = beurt, code = await server.maakKoppelcode();
+    if (nu !== beurt) return;
+    $('#code').textContent = code; $('[type=submit]', f).textContent = 'Maak een nieuwe code';
   });
-  $('#uit').addEventListener('click', () => laden(server.logUit, () => { vergrendel(); location.hash = '#/'; }));
+  $('.kinderen')?.addEventListener('click', e => {
+    const id = e.target.closest('[data-los]')?.dataset.los;
+    if (id) laden(async () => { await server.ontkoppel(id); return server.leesApparaten(); }, toonKoppelen);
+  });
+}
+/* Op het andere apparaat: #/koppelen */
+export function viewKoppelen() {
+  scherm(`<div class="emoji huge">🔗</div><h1>Dit apparaat koppelen</h1>
+    <p>Je ouder of verzorger maakt een koppelcode in het account, bij <b>Apparaat koppelen</b>.</p>
+    <form id="f"><label>Koppelcode<input class="cijfers" name="code" required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="ABCD-2345" autofocus></label>
+    ${foutHTML}<button class="btn big primary" type="submit">Koppelen</button></form>`);
+  formulier('#f', async f => {
+    const nu = beurt;
+    if (f.code.value.replace(/[^a-z0-9]/gi, '').length !== 8) throw new server.Melding('Een koppelcode heeft 8 letters en cijfers.');
+    const account = await server.koppelMetCode(f.code.value);
+    await syncNu();
+    opnieuwKiezen();
+    if (nu !== beurt) return;
+    const los = kinderenHier().filter(k => k.profile && !k.sync);
+    scherm(`<div class="emoji huge">🎉</div><h1>Gekoppeld!</h1><p>Dit apparaat hoort nu bij het account van <b>${esc(account.naam)}</b>. De voortgang wordt vanzelf bijgewerkt.</p>
+      ${los.length ? `<p class="small muted">${los.map(k => esc(k.profile.name)).join(' en ')} stond al op dit apparaat en hoort nog niet bij het account. Wil je die voortgang ook bewaren, log dan op dit apparaat in met het e-mailadres van het account.</p>` : ''}
+      <a class="btn big primary" href="#/">Beginnen! 🚀</a>`);
+  });
 }
 
 /* ---------- kind toevoegen of wijzigen ---------- */
@@ -247,8 +337,7 @@ function toonKind(account, rij) {
   formulier('#f', async f => {
     const nieuw = leesProfiel(f), tijd = Date.now(), nu = beurt;
     if (rij) {
-      await server.wijzigKind(rij.id, nieuw, tijd);
-      if (rij.id === S.id) { if (S.profile?.groep !== nieuw.groep) S.filter = nieuw.groep; S.profile = nieuw; S.profielTijd = tijd; save(); }
+      await server.wijzigKind(rij.id, nieuw, tijd);   // komt via het synchroniseren op alle apparaten
     } else await server.bewaarKind({ ...nieuwKind(), profile: nieuw, profielTijd: tijd }, account.id);
     if (nu === beurt) naarOverzicht();
   });
