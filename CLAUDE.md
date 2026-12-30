@@ -65,6 +65,7 @@ js/installeren.js      installeren of bladwijzer: blokje op start en melding, pe
 js/speler.js          de sommen-speler (WIDGETS per vraagtype, runSession)
 js/app.js             router en schermen; startpunt
 iconen/               icoon.svg + PNG's (npm run iconen)
+supabase/             01-basis.sql (tabellen + beveiliging), 02-controle.sql (test daarvan), inlogmail, instellingen.md (dashboard)
 tests/                npm test
 tools/server.mjs      npm start → http://localhost:8000
 .github/workflows/    website.yml: tests + automatisch online zetten
@@ -86,6 +87,8 @@ tools/server.mjs      npm start → http://localhost:8000
 6. Installeren: elke browser krijgt de juiste uitleg.
 
 ### Nog open
+- **Lettermint** moet het account nog goedkeuren. Tot die tijd komen inlogcodes alleen aan bij Maarten zelf. Controleren vóór de lancering van accounts.
+- **Mail ontvangen op @rekenjerot.nl werkt niet:** het MX-record wijst naar `@`, en dat is GitHub Pages, geen mailserver. Versturen (via Lettermint) werkt wel. Oplossen als er een contactadres komt, bijvoorbeeld voor de privacyverklaring (stap 2e).
 - De ouderpagina zegt "alles blijft op dit apparaat, geen account nodig". Dat moet veranderen zodra er accounts zijn (fase 2).
 
 ## Omgevingen
@@ -187,3 +190,10 @@ Meer korte rekenspelletjes en oefenvormen. Later eventueel de leerkrachtomgeving
   - De melding na 3 minuten komt nu ook in Safari en Firefox op een computer.
   - Op een computer is het blokje weg te klikken (kruisje, of "Gelukt!" in de melding). Daarna komen blokje en melding daar niet meer terug.
   - Idee voor later: een deelknop voor ouders, verzorgers en leerkrachten op de pagina voor volwassenen.
+- **2026-12-22 — Stap 2b: database**
+  - Tabellen: `ouders`, `kinderen` (voortgang als één blok, `versie` telt op bij elke wijziging), `apparaten`, `koppelcodes`. SQL wordt met de hand uitgevoerd in Supabase: eerst test, dan productie.
+  - Een met een koppelcode gekoppeld apparaat krijgt een account zonder e-mail (anonymous sign-in). Het ziet alleen dat ene gezin en mag voortgang en profiel bijwerken, maar geen kinderen toevoegen of verwijderen.
+  - Pincode: 4 cijfers, versleuteld en alleen op de server te controleren; 5 keer fout = 15 minuten dicht. Vergeten: opnieuw inloggen met de mailcode. De pincode houdt kinderen buiten de ouderomgeving; het is geen tweede slot tegen iemand met technische kennis op hetzelfde apparaat.
+  - Koppelcode: 8 tekens (bv. K7WD-3MPX), 10 minuten geldig, één keer te gebruiken. Maximaal 10 kinderen per account.
+  - Inlogmails gaan via **Lettermint** (Europees, gratis tot 300 mails per maand), ingesteld als SMTP-server in Supabase. TransIP-mail (€ 7,99 p.m.) was te duur voor alleen inlogcodes. Is de limiet bereikt, dan komen er geen codes meer aan: houd het aantal in de gaten bij groei. De SMTP-sleutel staat alleen in Supabase, nooit in de repo of de chat.
+  - Beide Supabase-projecten zijn ingericht volgens `supabase/instellingen.md`; de controle van de beveiliging slaagt in allebei en de inlogcode komt aan. Wijzig je iets in het ene project, doe het dan ook in het andere.

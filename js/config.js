@@ -14,6 +14,13 @@ export const PRODUCTIE_DOMEIN = 'rekenjerot.nl';
 export const IS_TEST = typeof location !== 'undefined'
   && location.hostname !== PRODUCTIE_DOMEIN && location.hostname !== 'www.' + PRODUCTIE_DOMEIN;
 
+/* Supabase: de server voor accounts. Test en productie hebben elk een eigen project, zodat
+   proefaccounts nooit tussen echte gegevens komen. Deze sleutels zijn openbaar en mogen hier staan;
+   de beveiliging zit in de database (supabase/01-basis.sql). Zet hier NOOIT een secret key. */
+export const SUPABASE = IS_TEST
+  ? { url: 'https://khdbmyonjysugfphybzk.supabase.co', sleutel: 'sb_publishable__nntnDQUighikazNN5tHJg_mLqN-SGg' }
+  : { url: 'https://mrjowrnqvgehfjahhtrf.supabase.co', sleutel: 'sb_publishable_aX3JwrY1CsdWE3UhjoH6vg_hNxFNGYT' };
+
 /* Melding "zet de app op je beginscherm": na hoeveel minuten in de app, en na "Later" pas weer na hoeveel dagen */
 export const INSTALL_MELDING_NA_MINUTEN = 3;
 export const INSTALL_MELDING_OPNIEUW_NA_DAGEN = 7;
