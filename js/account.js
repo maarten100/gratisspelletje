@@ -209,8 +209,8 @@ function toonWijzigPin() {
 function donatieHTML() {
   const link = (pad, tekst) => `<a class="btn" href="${DONATIE_LINK}${pad}" target="_blank" rel="noopener noreferrer">${tekst}</a>`;
   return `<section class="doneren"><h2>${esc(NAAM)} steunen</h2>
-    <p>${esc(NAAM)} is gratis te gebruiken. Maar mocht je het waarderen, dan wordt een kleine donatie erg op prijs gesteld.</p>
-    <img src="iconen/bunq.svg" alt="bunq" width="87" height="35">
+    <p>${esc(NAAM)} is gratis te gebruiken. Maar mocht je het waarderen, dan wordt een eenmalige donatie erg op prijs gesteld.</p>
+    <img src="iconen/bunq.png" alt="bunq" width="84" height="84">
     <div class="bedragen">${DONATIE_BEDRAGEN.map(b => link('/' + b, '€ ' + b)).join('')}${link('', 'Ander bedrag')}</div>
     <small>Je betaalt op de beveiligde pagina van bunq: <b>${DONATIE_LINK.replace('https://', '')}</b>. Bijvoorbeeld met iDEAL | Wero.</small></section>`;
 }

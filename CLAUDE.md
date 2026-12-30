@@ -210,5 +210,5 @@ Meer korte rekenspelletjes en oefenvormen. Later eventueel de leerkrachtomgeving
   - Er gaat pas voortgang naar de server als de ouder of verzorger op "Bewaren in mijn account" tikt. Uitloggen wist niets op het apparaat.
   - Het Supabase-programma laadt pas als iemand `#/account` opent. Zonder account gaat er niets naar de server.
   - Melding "Wil je je sterren bewaren?" op het startscherm: na 5 keer oefenen, na "Later" pas weer na 7 dagen (`js/config.js`).
-  - Donatieblok met bunq-logo in het overzicht voor ouders en verzorgers. Groep 1 en 2 hebben een eigen kleur (`--g1`, `--g2`); eerst werden die knoppen wit.
+  - Donatieblok met het regenbooglogo van bunq (gebruik is volgens Maarten toegestaan) in het overzicht voor ouders en verzorgers. Groep 1 en 2 hebben een eigen kleur (`--g1`, `--g2`); eerst werden die knoppen wit.
   - Lettermint heeft het account goedgekeurd: inlogcodes komen nu bij iedereen aan.

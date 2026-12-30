@@ -43,7 +43,7 @@ const BESTANDEN = [
   './js/domeinen/meten.js',
   './js/domeinen/verbanden.js',
   './js/domeinen/verhoudingen.js',
-  './iconen/bunq.svg',
+  './iconen/bunq.png',
   './iconen/icoon.svg',
   './iconen/icoon-192.png',
   './iconen/icoon-512.png',
