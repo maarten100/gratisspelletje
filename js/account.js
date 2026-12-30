@@ -150,7 +150,7 @@ function toonCode(email) {
 
 /* ---------- 2. eerste keer: naam en pincode ---------- */
 function toonNaam(wie) {
-  scherm(`<h1>Welkom!</h1><p>Hoe noemt je kind jou? Die naam ziet je kind straks in de app.</p>
+  scherm(`<h1>Welkom!</h1><p>Hoe mogen we je noemen? Deze naam staat bij je account en op apparaten die je koppelt.</p>
     <form id="f"><label>Je naam<input name="naam" maxlength="40" required autocomplete="off" placeholder="Bijvoorbeeld: mama, opa of Sanne" autofocus></label>
     ${foutHTML}<button class="btn big primary" type="submit">Verder</button></form>`);
   formulier('#f', async f => {

@@ -99,7 +99,7 @@ tools/wakker.mjs      houdt de Supabase-projecten wakker (draait via .github/wor
 ### Nog open
 - **Mail ontvangen op @rekenjerot.nl werkt niet:** het MX-record wijst naar `@`, en dat is GitHub Pages, geen mailserver. Versturen (via Lettermint) werkt wel. Oplossen als er een contactadres komt, bijvoorbeeld voor de privacyverklaring (stap 2e).
 - **Supabase zet een gratis project in slaap na een week met te weinig gebruik.** `wakker.yml` geeft vier keer per dag een seintje aan beide projecten. Helemaal zeker is alleen een betaald project. Slaapt het toch: dashboard → project → Restore.
-- De voortgang wissen van een kind dat in een account staat (zonder het kind te verwijderen) komt in fase 3. Tot die tijd is de wisknop bij zo'n kind verborgen.
+- De voortgang wissen van een kind dat in een account staat kan niet los; de wisknop is bij zo'n kind verborgen, omdat synchroniseren alles zou terughalen. Alternatief: het kind verwijderen en opnieuw toevoegen.
 
 ## Omgevingen
 
@@ -136,11 +136,9 @@ tools/wakker.mjs      houdt de Supabase-projecten wakker (draait via .github/wor
 - **Backend:** Supabase, **EU-regio**, gratis tier. Row Level Security is verplicht: een ouder ziet alleen zijn eigen kinderen.
 - **Privacy (AVG, kinderen):** sla zo weinig mogelijk op over een kind. Geen achternaam, geen geboortedatum, alleen voornaam/bijnaam, avatar, groep, methode en voortgang. Een ouder moet een kindprofiel en het hele account zelf kunnen verwijderen. Geen tracking, geen advertenties, geen cookies behalve wat strikt nodig is voor het inloggen. Schrijf een begrijpelijke privacyverklaring.
 
-### Ouderomgeving
-- Voortgang per kind bekijken: beheersing per domein en categorie, sterren, dagen op rij, oefentijd.
-- Geschiedenis zien: gemaakte toetsen met cijfers en datums.
-- Groep en methode van een kind aanpassen.
-- **Oefeningen klaarzetten (optioneel):** de ouder kan oefeningen of hele methodeblokken klaarzetten. Die verschijnen bij het kind in een aparte sectie "Oefeningen van [naam ouder]". Het kind blijft daarnaast vrij oefenen; de ouder hoeft niets klaar te zetten. Een oefensessie is in de code al een lijst oefening-ID's, dus bouw hierop voort.
+### Omgeving voor ouders en verzorgers
+- Bewust klein gehouden: inloggen, kinderen toevoegen, wijzigen en verwijderen, apparaten koppelen, account verwijderen en doneren.
+- **Geen voortgangsoverzicht en geen klaargezette oefeningen** (besluit 2026-12-30): te ingewikkeld voor wat het oplevert. Ouders en verzorgers kijken met het kind mee op "Mijn voortgang".
 
 ### Overig
 - **Donaties:** via `https://bunq.me/rekenjerot`, alleen in de omgeving voor ouders en verzorgers (`#/account`, achter de pincode). Donatieknoppen komen **nooit** in het deel dat het kind ziet, ook niet op `#/ouders`, want daar kan een kind zo heen. Link en bedragen staan in `js/config.js`. De officiële bunq-knop gebruiken we niet: die bevat een trackingcode. De betaalpagina in de app tonen kan niet; bunq staat dat niet toe.
@@ -163,8 +161,8 @@ tools/wakker.mjs      houdt de Supabase-projecten wakker (draait via .github/wor
 ### Fase 2 — Accounts
 Supabase-project (ik maak het aan met jouw uitleg), datamodel, inloggen voor ouders/verzorgers, kindprofielen, pincode, ouderpoort, apparaten koppelen, synchroniseren met samenvoegregels, en het overzetten van lokale voortgang bij de eerste login. Pas de privacytekst aan.
 
-### Fase 3 — Ouderomgeving
-Voortgang en geschiedenis per kind, groep en methode aanpassen, oefeningen klaarzetten met de sectie "Oefeningen van [naam ouder]", kindprofiel en account verwijderen.
+### Fase 3 — vervallen
+Was: voortgang per kind en oefeningen klaarzetten in de omgeving voor ouders en verzorgers. Geschrapt op 2026-12-30. Kind en account verwijderen is al gedaan in stap 2e.
 
 ### Fase 4 — Uitbreiden
 Meer korte rekenspelletjes en oefenvormen. Later eventueel de leerkrachtomgeving en een donatieoptie.
@@ -228,3 +226,6 @@ Meer korte rekenspelletjes en oefenvormen. Later eventueel de leerkrachtomgeving
   - Zelf verwijderen is uit fase 3 naar voren gehaald. Kind: op het scherm van het kind in het account. Account: onderaan het overzicht, met de pincode.
   - Van een verwijderd kind bewaart de database alleen de code (tabel `verwijderd`), zodat andere apparaten het ook weghalen. Een apparaat haalt een kind nooit weg alleen omdat het niet in de lijst staat; zo kan een storing geen voortgang wissen.
   - Naam en contactadres in de verklaring zijn door Maarten gekozen (`js/config.js`). Ontbreken ze, dan faalt de test in de productie-repo.
+- **2026-12-30 — Fase 2 live, fase 3 geschrapt**
+  - Accounts staan live op rekenjerot.nl.
+  - Fase 3 vervalt: de app blijft eenvoudig.
