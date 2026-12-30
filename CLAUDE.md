@@ -61,7 +61,11 @@ js/kind.js            gegevensformaat van één kind, overzetten van oude versie
 js/opslag.js          opslaglaag: S (het actieve kind), save(), apparaatcode, migratie van oude sleutels
 js/voortgang.js       dagen op rij, sterren, tellers, toetsgeschiedenis, record(), mastery()
 js/scherm.js          $, $$, esc, fr, geluid, confetti, bovenbalk
-js/installeren.js      installeren of bladwijzer: blokje op start en melding, per browser
+js/installeren.js     installeren of bladwijzer: blokje op start en melding, per browser
+js/profiel.js         formulier met naam, groep, methode en maatje (kind én volwassene)
+js/server.js          verbinding met Supabase; het enige bestand dat met de server praat
+js/account.js         omgeving voor ouders en verzorgers (#/account): ouderpoort, inloggen, pincode, kinderen
+js/vendor/supabase.js het Supabase-programma (supabase-js 2.120.0), niet zelf aanpassen
 js/speler.js          de sommen-speler (WIDGETS per vraagtype, runSession)
 js/app.js             router en schermen; startpunt
 iconen/               icoon.svg + PNG's (npm run iconen)
@@ -85,11 +89,14 @@ tools/server.mjs      npm start → http://localhost:8000
    4b. Samenvoegen: niets telt dubbel, niets raakt kwijt, A+B = B+A.
 5. PWA: alle bestanden staan in de offline-lijst, alle iconen bestaan.
 6. Installeren: elke browser krijgt de juiste uitleg.
+7. Accounts: wat we versturen past bij de database, foutmeldingen zijn begrijpelijk.
 
 ### Nog open
-- **Lettermint** moet het account nog goedkeuren. Tot die tijd komen inlogcodes alleen aan bij Maarten zelf. Controleren vóór de lancering van accounts.
 - **Mail ontvangen op @rekenjerot.nl werkt niet:** het MX-record wijst naar `@`, en dat is GitHub Pages, geen mailserver. Versturen (via Lettermint) werkt wel. Oplossen als er een contactadres komt, bijvoorbeeld voor de privacyverklaring (stap 2e).
-- De ouderpagina zegt "alles blijft op dit apparaat, geen account nodig". Dat moet veranderen zodra er accounts zijn (fase 2).
+- **Supabase zet een gratis project in slaap na een week zonder gebruik.** Wakker maken: dashboard → project → Restore. Vóór de lancering bedenken hoe productie wakker blijft.
+- **Stap 2c nog niet live zetten op rekenjerot.nl.** De voortgang wordt één keer naar het account gekopieerd; bijwerken tussen apparaten komt pas in stap 2d. De melding aan het kind belooft dat wel al.
+- Voor stap 2d: op een tweede apparaat moet je lokale voortgang kunnen samenvoegen met een kind dat al in het account staat, in plaats van een dubbel kind te maken.
+- Een kind uit het account verwijderen komt in fase 3.
 
 ## Omgevingen
 
@@ -133,7 +140,7 @@ tools/server.mjs      npm start → http://localhost:8000
 - **Oefeningen klaarzetten (optioneel):** de ouder kan oefeningen of hele methodeblokken klaarzetten. Die verschijnen bij het kind in een aparte sectie "Oefeningen van [naam ouder]". Het kind blijft daarnaast vrij oefenen; de ouder hoeft niets klaar te zetten. Een oefensessie is in de code al een lijst oefening-ID's, dus bouw hierop voort.
 
 ### Overig
-- **Donaties:** nog niet besloten. Reserveer een plek in de ouderomgeving en op de ouderpagina, maar bouw nog niets. Donatieknoppen komen **nooit** in het deel dat het kind ziet.
+- **Donaties:** via `https://bunq.me/rekenjerot`, alleen in de omgeving voor ouders en verzorgers (`#/account`, achter de pincode). Donatieknoppen komen **nooit** in het deel dat het kind ziet, ook niet op `#/ouders`, want daar kan een kind zo heen. Link en bedragen staan in `js/config.js`. De officiële bunq-knop gebruiken we niet: die bevat een trackingcode. De betaalpagina in de app tonen kan niet; bunq staat dat niet toe.
 - **Leerkrachtomgeving:** komt later. Houd er in het datamodel rekening mee dat het later kan, maar bouw het niet.
 - **Spellen:** later meer korte rekenspelletjes, in dezelfde stijl als de huidige.
 
@@ -197,3 +204,11 @@ Meer korte rekenspelletjes en oefenvormen. Later eventueel de leerkrachtomgeving
   - Koppelcode: 8 tekens (bv. K7WD-3MPX), 10 minuten geldig, één keer te gebruiken. Maximaal 10 kinderen per account.
   - Inlogmails gaan via **Lettermint** (Europees, gratis tot 300 mails per maand), ingesteld als SMTP-server in Supabase. TransIP-mail (€ 7,99 p.m.) was te duur voor alleen inlogcodes. Is de limiet bereikt, dan komen er geen codes meer aan: houd het aantal in de gaten bij groei. De SMTP-sleutel staat alleen in Supabase, nooit in de repo of de chat.
   - Beide Supabase-projecten zijn ingericht volgens `supabase/instellingen.md`; de controle van de beveiliging slaagt in allebei en de inlogcode komt aan. Wijzig je iets in het ene project, doe het dan ook in het andere.
+- **2026-12-30 — Stap 2c: inloggen en kindprofielen**
+  - Alles voor ouders en verzorgers staat onder `#/account`. Zodra je weggaat, gaat het weer op slot. Niet ingelogd: ouderpoort (3 seconden drukken), e-mail, code. Ingelogd: pincode.
+  - Na inloggen met een mailcode is de pincode niet nodig. "Pincode vergeten" = opnieuw inloggen en een nieuwe kiezen.
+  - Er gaat pas voortgang naar de server als de ouder of verzorger op "Bewaren in mijn account" tikt. Uitloggen wist niets op het apparaat.
+  - Het Supabase-programma laadt pas als iemand `#/account` opent. Zonder account gaat er niets naar de server.
+  - Melding "Wil je je sterren bewaren?" op het startscherm: na 5 keer oefenen, na "Later" pas weer na 7 dagen (`js/config.js`).
+  - Donatieblok met het regenbooglogo van bunq (gebruik is volgens Maarten toegestaan) in het overzicht voor ouders en verzorgers. Groep 1 en 2 hebben een eigen kleur (`--g1`, `--g2`); eerst werden die knoppen wit.
+  - Lettermint heeft het account goedgekeurd: inlogcodes komen nu bij iedereen aan.

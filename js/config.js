@@ -21,6 +21,14 @@ export const SUPABASE = IS_TEST
   ? { url: 'https://khdbmyonjysugfphybzk.supabase.co', sleutel: 'sb_publishable__nntnDQUighikazNN5tHJg_mLqN-SGg' }
   : { url: 'https://mrjowrnqvgehfjahhtrf.supabase.co', sleutel: 'sb_publishable_aX3JwrY1CsdWE3UhjoH6vg_hNxFNGYT' };
 
+/* Donaties via bunq. Alleen tonen in de omgeving voor ouders en verzorgers, nooit in het deel van het kind. */
+export const DONATIE_LINK = 'https://bunq.me/rekenjerot';
+export const DONATIE_BEDRAGEN = [5, 10, 25];
+
+/* Melding voor het kind "wil je je sterren bewaren?": na hoeveel keer oefenen, en na wegklikken pas weer na hoeveel dagen */
+export const BEWAAR_MELDING_NA_KEER = 5;
+export const BEWAAR_MELDING_OPNIEUW_NA_DAGEN = 7;
+
 /* Melding "zet de app op je beginscherm": na hoeveel minuten in de app, en na "Later" pas weer na hoeveel dagen */
 export const INSTALL_MELDING_NA_MINUTEN = 3;
 export const INSTALL_MELDING_OPNIEUW_NA_DAGEN = 7;
