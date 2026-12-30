@@ -185,7 +185,7 @@ function viewKoppeling([id], params) {
       const best = S.tests[title];
       return `<details class="card blok" ${i === 0 ? 'open' : ''}><summary><b>${s.title}</b><span class="mbar small"><i style="width:${ids.length ? done / ids.length * 100 : 0}%"></i></span>${best != null ? `<small>toets ${best}/10</small>` : ''}</summary>
         <ul class="items">${s.items.map(it => `<li><a href="${sessionURL('oefen', it.ids, it.label, location.hash)}">${esc(it.label)}</a>${it.ids.every(x => mastery(x) === 2) ? '<span class="mi m">✔</span>' : ''}</li>`).join('')}</ul>
-        <div class="row left"><a class="btn small primary" href="${sessionURL('oefen', ids, title, location.hash)}">✏️ Oefen alles</a><a class="btn small accent" href="${sessionURL('toets', ids, title, location.hash)}">📝 Toets</a></div></details>`;
+        <div class="row"><a class="btn small primary" href="${sessionURL('oefen', ids, title, location.hash)}">✏️ Oefen alles</a><a class="btn small accent" href="${sessionURL('toets', ids, title, location.hash)}">📝 Toets</a></div></details>`;
     }).join('')}</div>`;
 }
 

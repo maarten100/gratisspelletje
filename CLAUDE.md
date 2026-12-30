@@ -234,3 +234,4 @@ Meer korte rekenspelletjes en oefenvormen. Later eventueel de leerkrachtomgeving
   - Logo: een eigen getekende rottende zombie met zichtbare hersenen, met een + en een × als ogen. Het voorbeeldplaatje van Maarten is alleen als idee gebruikt, niet overgenomen (waarschijnlijk van een stockbureau).
   - Deelknop alleen op de plekken voor volwassenen, zonder bijhouden wie er deelt. Deelt altijd rekenjerot.nl. Eén knop "Delen" die het deelmenu van het apparaat opent; kan dat niet (geen https, of een browser zonder deelmenu), dan kopieert hij de link.
   - Nieuwe rekenspelletjes worden een aparte fase (fase 4).
+  - Vormgeving: knoppen en kaarten met een knop staan altijd in het midden, op telefoon én computer. Lijsten (oefeningen, kinderen) blijven links uitgelijnd, want dat leest makkelijker.

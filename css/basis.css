@@ -96,11 +96,15 @@ main { max-width: 860px; margin: 0 auto; padding: 8px 16px 48px; outline: none; 
 .t3 { background: linear-gradient(135deg, #2D9CDB, #56C2F0); }
 .t4 { background: linear-gradient(135deg, #F29E00, #FFC233); color: var(--ink); }
 .t5 { background: linear-gradient(135deg, #2BB673, #5AD69A); }
-.install { display: flex; gap: 12px; align-items: center; margin-top: 18px; flex-wrap: wrap; }
+/* kaarten met een plaatje, tekst en een of twee knoppen: alles onder elkaar in het midden, knoppen naast elkaar */
+.install, .bewaar, .overzetten, .delen { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; text-align: center; }
+.install > .emoji, .bewaar > .emoji, .overzetten > .emoji, .delen > img, .delen > p,
+.install > div, .bewaar > div, .overzetten > div, .delen > div { flex: 1 0 100%; }
+.install > div, .bewaar > div, .overzetten > div, .delen > div { display: flex; flex-direction: column; }
+.install { position: relative; margin-top: 18px; }
 .install .emoji { font-size: 2rem; }
-.install div { flex: 1; min-width: 180px; display: flex; flex-direction: column; }
 .install small { color: var(--muted); }
-.install .weg { align-self: flex-start; width: 44px; height: 44px; margin: -8px -8px 0 0; border: 0; border-radius: 50%; background: none; color: var(--muted); font: inherit; font-weight: 800; cursor: pointer; }
+.install .weg { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--muted); font: inherit; font-weight: 800; cursor: pointer; }
 .install .weg:hover, .install .weg:focus-visible { background: rgba(43, 35, 80, .08); }
 kbd { font: inherit; font-weight: 800; color: var(--ink); background: rgba(43, 35, 80, .07); border: 1px solid rgba(43, 35, 80, .2); border-radius: 6px; padding: 0 6px; }
 
@@ -242,8 +246,8 @@ kbd { font: inherit; font-weight: 800; color: var(--ink); background: rgba(43, 3
 .badge { position: absolute; top: 12px; right: 12px; background: #FFF1C2; border-radius: 99px; padding: 2px 10px; font-size: .85rem; font-weight: 700; }
 .game-intro { text-align: center; margin-top: 16px; }
 .game-intro p { max-width: 460px; margin: 8px auto 16px; }
-.tafelkeuze { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-width: 460px; margin: 0 auto; }
-.tafelkeuze .btn { font-size: 1.4rem; min-height: 60px; }
+.tafelkeuze { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; max-width: 460px; margin: 0 auto; }
+.tafelkeuze .btn { font-size: 1.4rem; min-height: 60px; padding: 8px 4px; }
 .tafelkeuze .wide { grid-column: 1 / -1; }
 .hud { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 12px; }
 .hud div { background: var(--card); border-radius: 16px; padding: 6px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; min-width: 96px; }
@@ -348,7 +352,6 @@ kbd { font: inherit; font-weight: 800; color: var(--ink); background: rgba(43, 3
 .recent { text-align: center; color: var(--muted); margin-top: 16px; }
 .link { background: none; border: 0; color: var(--primary); font: inherit; font-weight: 700; cursor: pointer; padding: 4px 0; text-decoration: underline; }
 .btn.small { min-height: 40px; padding: 8px 14px; font-size: .95rem; }
-.row.left { justify-content: flex-start; }
 .tab:not([class*=" g"]) { border-color: var(--ink); }
 .tab.on:not([class*=" g"]) { background: var(--ink); }
 
@@ -373,7 +376,7 @@ details.uitleg[open] > summary { margin-bottom: 8px; }
 .sub { border: 0; margin: 0; padding: 14px 16px; }
 .sub legend { float: left; width: 100%; padding: 0; margin-bottom: 4px; font-size: 1.1rem; }
 .sub legend small { color: var(--muted); font-weight: 600; font-size: .8rem; margin-left: 6px; }
-.subtools { clear: both; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+.subtools { clear: both; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 20px; margin-bottom: 4px; }
 .exrow { display: grid; grid-template-columns: auto 1fr auto auto; gap: 10px; align-items: center; padding: 9px 4px; border-top: 1px solid var(--line); cursor: pointer; }
 .exrow input { width: 24px; height: 24px; accent-color: var(--primary); }
 .exname { font-weight: 600; }
@@ -474,20 +477,22 @@ button.coin:active, button.bill:active { transform: translateY(2px); }
 
 .logo img { flex: none; }
 .logo .naam { white-space: nowrap; }
-/* smal scherm: naam iets kleiner, en naast de terugknop alleen het plaatje */
+/* smal scherm: naam kleiner en zo nodig op twee regels (rechts moet alles passen, ook bij veel sterren),
+   het TEST-label over het plaatje, en naast de terugknop alleen het plaatje */
 @media (max-width: 430px) {
-  .logo { font-size: 1.05rem; }
+  .logo { font-size: 1rem; line-height: 1.1; min-width: 0; position: relative; }
+  .logo .naam { white-space: normal; }
+  .logo .test-label { position: absolute; left: 0; bottom: -7px; font-size: .55rem; padding: 1px 4px; }
   #back:not([hidden]) ~ .logo .naam { display: none; }
 }
 .logo-groot { display: block; margin: 0 auto; }
 
 /* deelknop (js/delen.js) */
-.delen { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin-top: 18px; text-align: left; }
-.delen > div { flex: 1; min-width: 200px; display: flex; flex-direction: column; }
+.delen { margin-top: 18px; }
+.delen > img { height: 60px; object-fit: contain; }
 .delen small { color: var(--muted); }
-.delen p { flex-basis: 100%; margin: 0; }
+.delen p { margin: 0; }
 .delen p:empty { display: none; }
-@media (max-width: 520px) { .delen { flex-direction: column; text-align: center; } .delen > div { min-width: 0; } }
 
 /* melding over de hele pagina (bv. "zet op je beginscherm") */
 .melding-achter { position: fixed; inset: 0; z-index: 50; background: rgba(43, 35, 80, .45); display: grid; place-items: center; padding: 16px; }
