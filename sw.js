@@ -9,7 +9,7 @@
    versie die je live zet, dat kan geen kwaad). Dan wordt de cache opnieuw gevuld en de oude opgeruimd.
    BESTANDEN: alle bestanden die de app nodig heeft. "npm test" controleert of deze lijst compleet is. */
 
-const VERSIE = 7;
+const VERSIE = 8;
 const CACHE = 'rekenjerot-v' + VERSIE;
 const BESTANDEN = [
   './',
@@ -48,12 +48,12 @@ const BESTANDEN = [
   './js/domeinen/verbanden.js',
   './js/domeinen/verhoudingen.js',
   './iconen/bunq.png',
-  './iconen/icoon.svg',
+  './iconen/zombie.svg',
   './iconen/logo.svg',
-  './iconen/icoon-192.png',
-  './iconen/icoon-512.png',
-  './iconen/icoon-maskable-512.png',
-  './iconen/apple-touch-icon.png'
+  './iconen/zombie-192.png',
+  './iconen/zombie-512.png',
+  './iconen/zombie-maskable-512.png',
+  './iconen/zombie-apple.png'
 ];
 
 /* Installeren: alles in de cache zetten (rechtstreeks van de server, niet uit de browsercache) */
