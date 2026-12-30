@@ -483,9 +483,8 @@ button.coin:active, button.bill:active { transform: translateY(2px); }
 
 /* deelknop (js/delen.js) */
 .delen { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin-top: 18px; text-align: left; }
-.delen > div:not(.knoppen) { flex: 1; min-width: 200px; display: flex; flex-direction: column; }
+.delen > div { flex: 1; min-width: 200px; display: flex; flex-direction: column; }
 .delen small { color: var(--muted); }
-.delen .knoppen { display: flex; flex-wrap: wrap; gap: 10px; }
 .delen p { flex-basis: 100%; margin: 0; }
 .delen p:empty { display: none; }
 
