@@ -62,6 +62,7 @@ js/opslag.js          opslaglaag: S (het actieve kind), save(), apparaatcode, mi
 js/voortgang.js       dagen op rij, sterren, tellers, toetsgeschiedenis, record(), mastery()
 js/scherm.js          $, $$, esc, fr, geluid, confetti, bovenbalk
 js/installeren.js     installeren of bladwijzer: blokje op start en melding, per browser
+js/delen.js           deelknop voor volwassenen (#/ouders en account)
 js/profiel.js         formulier met naam, groep, methode en maatje (kind én volwassene)
 js/server.js          verbinding met Supabase; het enige bestand dat met de server praat
 js/sync.js            synchroniseren tussen apparaat en account (uitleg staat bovenin)
@@ -71,7 +72,7 @@ js/account.js         omgeving voor ouders en verzorgers (#/account): ouderpoort
 js/vendor/supabase.js het Supabase-programma (supabase-js 2.120.0), niet zelf aanpassen
 js/speler.js          de sommen-speler (WIDGETS per vraagtype, runSession)
 js/app.js             router en schermen; startpunt
-iconen/               icoon.svg + PNG's (npm run iconen)
+iconen/               icoon.svg is de bron; logo.svg, PNG's en delen.png komen eruit (npm run iconen, alleen op een Mac)
 supabase/             01-basis.sql (tabellen + beveiliging), 02-controle.sql (test daarvan), 03-verwijderen.sql, inlogmail, instellingen.md (dashboard)
 tests/                npm test
 tools/server.mjs      npm start → http://localhost:8000
@@ -229,3 +230,7 @@ Meer korte rekenspelletjes en oefenvormen. Later eventueel de leerkrachtomgeving
 - **2026-12-30 — Fase 2 live, fase 3 geschrapt**
   - Accounts staan live op rekenjerot.nl.
   - Fase 3 vervalt: de app blijft eenvoudig.
+- **2026-12-30 — Icoon en delen**
+  - Logo: een eigen getekende rottende zombie met zichtbare hersenen, met een + en een × als ogen. Het voorbeeldplaatje van Maarten is alleen als idee gebruikt, niet overgenomen (waarschijnlijk van een stockbureau).
+  - Deelknop alleen op de plekken voor volwassenen, zonder bijhouden wie er deelt. Deelt altijd rekenjerot.nl.
+  - Nieuwe rekenspelletjes worden een aparte fase (fase 4).

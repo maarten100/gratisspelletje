@@ -12,6 +12,7 @@ import { vergrendel, viewAccount, viewKoppelen } from './account.js';
 import { meerKinderen, moetKiezen, opnieuwKiezen, viewKiezen } from './kiezen.js';
 import { startSync } from './sync.js';
 import { viewPrivacy } from './privacy.js';
+import { deelHTML, startDelen } from './delen.js';
 import { aantal, aantalSterren, addStars, bewaarToets, dagenOpRij, gradeStars, inGroep, langsteDagenOpRij, mastery, starStr, tel, today, touchDay } from './voortgang.js';
 import { runSession } from './speler.js';
 
@@ -329,7 +330,7 @@ function viewProfile(first) {
   const p = S.profile || leegProfiel();
   $('#back').hidden = first;
   app.innerHTML = `<div class="card profile">
-    ${first ? `<div class="emoji huge">${LOGO}</div><h1>Welkom bij ${esc(NAAM)}</h1><p>Oefen alles van rekenen in groep 1 tot en met 8: uitleg, oefenen, toetsen en spelletjes.</p>` : '<h1>Mijn profiel</h1>'}
+    ${first ? `<img class="logo-groot" src="${LOGO}" alt="" width="140" height="120"><h1>Welkom bij ${esc(NAAM)}</h1><p>Oefen alles van rekenen in groep 1 tot en met 8: uitleg, oefenen, toetsen en spelletjes.</p>` : '<h1>Mijn profiel</h1>'}
     <form id="pf">
       ${profielVelden(p)}
       <button class="btn big primary" type="submit">${first ? 'Beginnen! 🚀' : 'Opslaan'}</button>
@@ -370,12 +371,14 @@ function viewOuders() {
     <h2>Beheerst</h2><p>Een soort som telt als <b>beheerst</b> als het kind er van de laatste 8 of meer pogingen minstens 80% in één keer goed had.</p>
     <h2>Privacy</h2><p><b>Zonder account</b> blijft alles op dit apparaat en gaat er geen voortgang naar internet. Een account is niet verplicht.</p><p><b>Met een account</b> bewaren we je e-mailadres en van elk kind de voornaam of bijnaam, het maatje, de groep, de rekenmethode en de voortgang. Er zijn geen advertenties en we volgen niemand.</p><p>Alles staat in onze <a href="#/privacy">privacyverklaring</a>.</p>
     <h2>Installeren</h2><p>${NAAM} werkt ook offline. Installeer de app via het menu van je browser ("App installeren" of "Zet op beginscherm").</p>
-    <p class="small muted">${NAAM} is niet verbonden aan de genoemde uitgevers of toetsmakers. De koppeling met methodes is een hulpmiddel; controleer bij twijfel met de editie die op school wordt gebruikt.</p></article>`;
+    <p class="small muted">${NAAM} is niet verbonden aan de genoemde uitgevers of toetsmakers. De koppeling met methodes is een hulpmiddel; controleer bij twijfel met de editie die op school wordt gebruikt.</p></article>
+    ${deelHTML()}`;
+  startDelen();
 }
 
 /* naam en logo uit config.js in de bovenbalk en de titel */
 document.title = NAAM;
-$('.logo').innerHTML = `<span>${LOGO}</span> ${esc(NAAM)}`;
+$('.logo').innerHTML = `<img src="${LOGO}" alt="" width="37" height="32"> <span class="naam">${esc(NAAM)}</span>`;
 $('.logo').setAttribute('aria-label', `${NAAM}, naar start`);
 if (IS_TEST) $('.logo').insertAdjacentHTML('beforeend', '<small class="test-label" title="Dit is de testversie">TEST</small>');
 
