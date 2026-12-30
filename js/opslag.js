@@ -10,6 +10,8 @@
      apparaat: vaste code van dit apparaat (voor de sterren-tellers, zie kind.js),
      actief: id van het kind dat nu oefent,
      kinderen: { id: kind }      één of meer kinderen (het formaat staat in kind.js),
+     account: { id, naam } als er een ouder of verzorger is ingelogd, anders null,
+     bewaarGevraagd: tijdstip waarop het kind de melding "sterren bewaren" wegklikte,
      installGevraagd: tijdstip waarop de melding "zet op je beginscherm" voor het laatst kwam
    }
 
@@ -29,6 +31,13 @@ export const VERSIE = 4;
 export const lokaleOpslag = {
   lees(sleutel) { try { return localStorage.getItem(sleutel); } catch (e) { return null; } },
   schrijf(sleutel, tekst) { try { localStorage.setItem(sleutel, tekst); return true; } catch (e) { return false; } }
+};
+
+/* Bewaarplek voor het inloggen (server.js). Dit staat los van de voortgang, onder een eigen sleutel. */
+export const inlogOpslag = {
+  getItem: sleutel => lokaleOpslag.lees(sleutel),
+  setItem: (sleutel, tekst) => { lokaleOpslag.schrijf(sleutel, tekst); },
+  removeItem: sleutel => { try { localStorage.removeItem(sleutel); } catch (e) { /* dan stond er ook niets */ } }
 };
 
 /* Een leeg apparaat met één (nog naamloos) kind */

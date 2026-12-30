@@ -1,0 +1,32 @@
+/* De omgeving voor ouders en verzorgers: ouderpoort, inloggen, pincode en kindprofielen */
+.account input:not([type=radio]) { font: inherit; font-size: 1.2rem; padding: 12px 16px; border-radius: 14px; border: 3px solid var(--line); background: #fff; color: var(--ink); width: 100%; }
+.account input:not([type=radio]):focus { border-color: var(--primary); outline: none; }
+.account input.cijfers { text-align: center; font-size: 1.8rem; font-weight: 800; letter-spacing: .3em; }
+.account input.geheim { -webkit-text-security: disc; }
+.account section { text-align: left; }
+.melding-fout { background: var(--bad-bg); color: #B3261E; font-weight: 700; border-radius: 14px; padding: 10px 14px; margin: 0; }
+.linkknop { font: inherit; background: none; border: 0; color: var(--primary); text-decoration: underline; cursor: pointer; padding: 12px; margin-top: 8px; min-height: 44px; }
+
+/* ouderpoort: de knop loopt vol zolang je hem ingedrukt houdt; lang drukken mag niets selecteren of openen */
+.poort { position: relative; overflow: hidden; width: 100%; max-width: 340px; min-height: 84px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.poort span { position: relative; pointer-events: none; }
+.poort::before { content: ""; position: absolute; inset: 0; background: var(--ok); transform: scaleX(0); transform-origin: left; transition: transform .2s; }
+.poort.vol::before { transform: scaleX(1); transition: transform var(--duur) linear; }
+
+.overzetten { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: #F5F1FF; border-radius: 18px; padding: 16px; }
+.overzetten .emoji { font-size: 2.4rem; }
+.overzetten div { flex: 1; min-width: 200px; display: flex; flex-direction: column; }
+.overzetten small { color: var(--muted); }
+.profile .overzetten form { width: 100%; margin: 0; }
+.kinderen { list-style: none; padding: 0; display: grid; gap: 10px; }
+.kinderen a { display: flex; gap: 12px; align-items: center; text-align: left; padding: 12px 16px; border: 2px solid var(--line); border-radius: 16px; color: var(--ink); text-decoration: none; }
+.kinderen .emoji { font-size: 2rem; }
+.kinderen span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.kinderen small { color: var(--muted); }
+.kinderen .wijzig { color: var(--primary); text-decoration: underline; font-size: .95rem; }
+
+/* melding voor het kind op het startscherm */
+.bewaar { display: flex; gap: 12px; align-items: center; margin-top: 18px; flex-wrap: wrap; background: #FFF6D9; }
+.bewaar .emoji { font-size: 2rem; }
+.bewaar div { flex: 1; min-width: 180px; display: flex; flex-direction: column; }
+.bewaar small { color: var(--muted); }

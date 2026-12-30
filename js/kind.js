@@ -111,6 +111,16 @@ export function aanvullenKind(k) {
   return s;
 }
 
+/* ---------- naar de server ---------- */
+/* De rij voor de tabel "kinderen". Geluid en filter horen bij het apparaat en gaan niet mee. */
+export function naarRij(kind, ouderId) {
+  const k = aanvullenKind(kind), p = k.profile;
+  return {
+    id: k.id, ouder_id: ouderId, naam: p.name, avatar: p.avatar, groep: p.groep, methode: p.methode || '', profiel_tijd: k.profielTijd || 0,
+    voortgang: { ex: k.ex, tests: k.tests, timed: k.timed, games: k.games, dagen: k.dagen, history: k.history, tellers: k.tellers }
+  };
+}
+
 /* ---------- samenvoegen ---------- */
 /* Vaste volgorde bij gelijkspel, zodat samenvoegen(a, b) en samenvoegen(b, a) hetzelfde opleveren */
 const kiesVast = (a, b) => (JSON.stringify(a) >= JSON.stringify(b) ? a : b);

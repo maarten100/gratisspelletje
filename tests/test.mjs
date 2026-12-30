@@ -14,7 +14,8 @@
    4. De opslag zet oude voortgang goed over en wist nooit de oude gegevens.
       4b. Samenvoegen van twee apparaten: niets telt dubbel, niets raakt kwijt.
    5. Alle bestanden van de app staan in de offline-lijst van sw.js en alle iconen bestaan.
-   6. Elke browser krijgt de juiste uitleg om de app te installeren. */
+   6. Elke browser krijgt de juiste uitleg om de app te installeren.
+   7. Wat naar de server gaat past bij de database, en foutmeldingen zijn begrijpelijk. */
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -102,6 +103,12 @@ if (!oudPad) {
   console.log('\n6. Installeren of bladwijzer per browser');
   if (ins.length) { mislukt = true; for (const x of ins) console.log('   ✗ ' + x); }
   else console.log('   ✓ elke browser krijgt de juiste uitleg');
+
+  const { testServer } = await import('./server.test.mjs');
+  const srv = testServer();
+  console.log('\n7. Accounts: gegevens en foutmeldingen');
+  if (srv.length) { mislukt = true; for (const x of srv) console.log('   ✗ ' + x); }
+  else console.log('   ✓ wat we versturen past bij de database en elke fout is begrijpelijk');
 }
 
 console.log(mislukt ? '\n✗ TESTS MISLUKT\n' : '\n✓ ALLE TESTS GESLAAGD\n');

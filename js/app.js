@@ -1,17 +1,18 @@
 /* App: routes en schermen. Dit is het startpunt dat index.html laadt. */
 import './oefeningen.js';   // eerst alle oefeningen registreren
-import { NAAM, LOGO, IS_TEST } from './config.js';
+import { NAAM, LOGO, IS_TEST, BEWAAR_MELDING_NA_KEER, BEWAAR_MELDING_OPNIEUW_NA_DAGEN } from './config.js';
 import { misschienInstallMelding, renderInstall, startInstalleren } from './installeren.js';
-import { CAT, CATS, DOMAINS, EX, fracHTML, GROEPEN, nl, pick } from './kern.js';
+import { CAT, CATS, DOMAINS, EX, fracHTML, GROEPEN, nl } from './kern.js';
 import { KOPPELINGEN } from './koppelingen.js';
 import { GAMES } from './spellen.js';
 import { $, $$, beep, confetti, esc, fr, updateTop } from './scherm.js';
-import { S, save, wisVoortgang } from './opslag.js';
+import { S, apparaatInstelling, save, wisVoortgang, zetApparaatInstelling } from './opslag.js';
+import { leegProfiel, leesProfiel, profielVelden } from './profiel.js';
+import { vergrendel, viewAccount } from './account.js';
 import { aantal, aantalSterren, addStars, bewaarToets, dagenOpRij, gradeStars, inGroep, langsteDagenOpRij, mastery, starStr, tel, today, touchDay } from './voortgang.js';
 import { runSession } from './speler.js';
 
 const app = $('#app');
-const AVATARS = ['🦊', '🐼', '🦁', '🐸', '🐙', '🦄', '🐯', '🐵', '🐧', '🐢', '🚀', '🤖'];
 
 $('#sound').addEventListener('click', () => { S.sound = !S.sound; save(); updateTop(); beep('tap'); });
 $('#back').addEventListener('click', () => { if (history.length > 1) history.back(); else location.hash = '#/'; });
@@ -26,15 +27,16 @@ function route() {
   const view = parts[0];
   document.body.dataset.view = view || 'home';
   $('#back').hidden = !view;
-  if (!S.profile && view !== 'profiel') return viewProfile(true);
-  touchDay();
+  if (view !== 'account') vergrendel();   // de omgeving voor ouders en verzorgers gaat op slot zodra je weggaat
+  if (!S.profile && !['profiel', 'ouders', 'account'].includes(view)) return viewProfile(true);
+  if (S.profile && view !== 'ouders' && view !== 'account') touchDay();
   const views = {
     oefenen: viewMenu, cat: viewCat, sessie: viewSessie, methoden: viewMethoden, koppeling: viewKoppeling,
-    spellen: viewSpellen, spel: viewSpel, voortgang: viewVoortgang, profiel: () => viewProfile(false), ouders: viewOuders
+    spellen: viewSpellen, spel: viewSpel, voortgang: viewVoortgang, profiel: () => viewProfile(false), ouders: viewOuders, account: viewAccount
   };
   (views[view] || viewHome)(parts.slice(1), params);
   updateTop();
-  if (view !== 'sessie' && view !== 'spel') misschienInstallMelding();
+  if (!['sessie', 'spel', 'account'].includes(view)) misschienInstallMelding();
   window.scrollTo(0, 0);
   app.focus({ preventScroll: true });
 }
@@ -61,9 +63,20 @@ function viewHome() {
     </section>
     <div class="tiles">${tiles.map(([h, e, t, s, c]) => `<a class="tile ${c}" href="#/${h}"><span class="emoji">${e}</span><b>${esc(t)}</b><small>${s}</small></a>`).join('')}</div>
     ${recent ? `<p class="recent">Laatste toets: <b>${esc(recent.title)}</b> · ${recent.score}/${recent.total} · cijfer ${nl(recent.cijfer)}</p>` : ''}
+    <div id="bewaar"></div>
     <div id="install"></div>
     <p class="foot"><a href="#/profiel">Profiel wijzigen</a> · <a href="#/ouders">Voor ouders, verzorgers en leerkrachten</a></p>`;
+  renderBewaar();
   renderInstall();
+}
+/* Na een paar keer oefenen: vraag het kind of het zijn sterren wil bewaren (alleen zonder account) */
+function renderBewaar() {
+  const keer = ['practice', 'tests', 'timed', 'games'].reduce((n, naam) => n + aantal(naam), 0);
+  const weg = apparaatInstelling('bewaarGevraagd');
+  if (apparaatInstelling('account') || keer < BEWAAR_MELDING_NA_KEER || (weg && Date.now() - weg < BEWAAR_MELDING_OPNIEUW_NA_DAGEN * 864e5)) return;
+  $('#bewaar').innerHTML = `<div class="card bewaar"><span class="emoji">⭐</span><div><b>Wil je je sterren bewaren, ook op een andere tablet?</b><small>Vraag het aan je ouder of verzorger.</small></div>
+    <a class="btn accent" href="#/account">Samen bewaren</a><button class="btn" id="bewaar-weg">Later</button></div>`;
+  $('#bewaar-weg').addEventListener('click', () => { zetApparaatInstelling('bewaarGevraagd', Date.now()); $('#bewaar').innerHTML = ''; });
 }
 
 /* ---------- oefenmenu ---------- */
@@ -304,26 +317,20 @@ function viewVoortgang() {
 
 /* ---------- profiel ---------- */
 function viewProfile(first) {
-  const p = S.profile || { name: '', groep: 5, avatar: pick(AVATARS), methode: '' };
+  const p = S.profile || leegProfiel();
   $('#back').hidden = first;
-  const methods = KOPPELINGEN.filter(k => k.kind === 'methode');
   app.innerHTML = `<div class="card profile">
     ${first ? `<div class="emoji huge">${LOGO}</div><h1>Welkom bij ${esc(NAAM)}</h1><p>Oefen alles van rekenen in groep 1 tot en met 8: uitleg, oefenen, toetsen en spelletjes.</p>` : '<h1>Mijn profiel</h1>'}
     <form id="pf">
-      <label>Hoe heet je?<input name="name" maxlength="20" required autocomplete="off" value="${esc(p.name)}" placeholder="Je voornaam"></label>
-      <fieldset><legend>In welke groep zit je?</legend><div class="grp">${GROEPEN.map(g => `<label class="g${g}"><input type="radio" name="groep" value="${g}" ${g === p.groep ? 'checked' : ''}><span>${g}</span></label>`).join('')}</div></fieldset>
-      <label>Welke rekenmethode gebruikt je school? <small class="muted">(mag je overslaan)</small>
-        <select name="methode"><option value="">Weet ik niet / geen</option>${methods.map(m => `<option value="${m.id}" ${p.methode === m.id ? 'selected' : ''}>${m.title}</option>`).join('')}</select></label>
-      <fieldset><legend>Kies je maatje</legend><div class="av">${AVATARS.map(a => `<label><input type="radio" name="avatar" value="${a}" ${a === p.avatar ? 'checked' : ''}><span>${a}</span></label>`).join('')}</div></fieldset>
+      ${profielVelden(p)}
       <button class="btn big primary" type="submit">${first ? 'Beginnen! 🚀' : 'Opslaan'}</button>
     </form>
     ${first ? '' : '<hr><button class="btn danger" id="reset">Alle voortgang wissen</button>'}</div>`;
   $('#pf').addEventListener('submit', e => {
     e.preventDefault();
-    const f = new FormData(e.target);
-    const groep = +f.get('groep');
+    const nieuw = leesProfiel(e.target), groep = nieuw.groep;
     if (S.profile && S.profile.groep !== groep) S.filter = groep;
-    S.profile = { name: String(f.get('name')).trim().slice(0, 20) || 'Rekenaar', groep, avatar: f.get('avatar'), methode: f.get('methode') || '' };
+    S.profile = nieuw;
     S.profielTijd = Date.now();
     if (S.filter == null) S.filter = groep;
     save(); beep('good');
@@ -341,6 +348,7 @@ function viewProfile(first) {
 function viewOuders() {
   const n = Object.keys(EX).length;
   app.innerHTML = `<h1>Voor ouders, verzorgers en leerkrachten</h1>
+    <div class="card bewaar"><span class="emoji">👪</span><div><b>Account voor ouders en verzorgers</b><small>Bewaar de voortgang van je kinderen. Gratis en niet verplicht.</small></div><a class="btn primary" href="#/account">${apparaatInstelling('account') ? 'Openen' : 'Inloggen of account maken'}</a></div>
     <article class="card uitleg"><h2>Wat is ${NAAM}</h2>
     <p>${NAAM} is een gratis oefenapp voor rekenen in groep 1 tot en met 8, met ${n} soorten oefeningen in ${CATS.length} onderwerpen, verdeeld over de domeinen ${DOMAINS.map(d => d.title.toLowerCase()).join(', ')}.</p>
     <ul><li><b>Oefenen</b>: kies een of meer soorten sommen. Na een fout volgt een hulpje.</li>
@@ -350,7 +358,7 @@ function viewOuders() {
     <li><b>Toetstraining</b>: oefenen per onderdeel van Cito LIB (M3 t/m E7 en doorstroomtoets) en IEP.</li></ul>
     <p>Elke oefening is een link: deel bijvoorbeeld de link van een oefensessie met een leerling.</p>
     <h2>Beheerst</h2><p>Een soort som telt als <b>beheerst</b> als het kind er van de laatste 8 of meer pogingen minstens 80% in één keer goed had.</p>
-    <h2>Privacy</h2><p>Alles wordt alleen op dit apparaat opgeslagen. Er gaat geen informatie naar internet, er zijn geen advertenties en er is geen account nodig.</p>
+    <h2>Privacy</h2><p><b>Zonder account</b> blijft alles op dit apparaat en gaat er geen voortgang naar internet. Een account is niet verplicht.</p><p><b>Met een account</b> bewaren we je e-mailadres en van elk kind de voornaam of bijnaam, het maatje, de groep, de rekenmethode en de voortgang. Verder niets. Er zijn geen advertenties en we volgen niemand.</p>
     <h2>Installeren</h2><p>${NAAM} werkt ook offline. Installeer de app via het menu van je browser ("App installeren" of "Zet op beginscherm").</p>
     <p class="small muted">${NAAM} is niet verbonden aan de genoemde uitgevers of toetsmakers. De koppeling met methodes is een hulpmiddel; controleer bij twijfel met de editie die op school wordt gebruikt.</p></article>`;
 }

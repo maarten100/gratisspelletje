@@ -9,18 +9,20 @@
    versie die je live zet, dat kan geen kwaad). Dan wordt de cache opnieuw gevuld en de oude opgeruimd.
    BESTANDEN: alle bestanden die de app nodig heeft. "npm test" controleert of deze lijst compleet is. */
 
-const VERSIE = 3;
+const VERSIE = 4;
 const CACHE = 'rekenjerot-v' + VERSIE;
 const BESTANDEN = [
   './',
   './index.html',
   './manifest.json',
   './css/basis.css',
+  './css/account.css',
   './css/bewerkingen.css',
   './css/getallen.css',
   './css/meten.css',
   './css/verhoudingen.css',
   './css/verbanden.css',
+  './js/account.js',
   './js/app.js',
   './js/config.js',
   './js/installeren.js',
@@ -29,9 +31,12 @@ const BESTANDEN = [
   './js/koppelingen.js',
   './js/oefeningen.js',
   './js/opslag.js',
+  './js/profiel.js',
   './js/scherm.js',
+  './js/server.js',
   './js/speler.js',
   './js/spellen.js',
+  './js/vendor/supabase.js',
   './js/voortgang.js',
   './js/domeinen/bewerkingen.js',
   './js/domeinen/getallen.js',
