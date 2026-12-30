@@ -7,6 +7,7 @@
    4. overzicht     → kinderen, voortgang van dit apparaat bewaren, pincode wijzigen, uitloggen
 
    Zodra je de omgeving verlaat, gaat hij weer op slot (vergrendel). */
+import { NAAM, DONATIE_BEDRAGEN, DONATIE_LINK } from './config.js';
 import { $, esc } from './scherm.js';
 import { S, save } from './opslag.js';
 import { nieuwKind, sterren } from './kind.js';
@@ -203,6 +204,17 @@ function toonWijzigPin() {
   });
 }
 
+/* ---------- donatie ---------- */
+/* Gewone links: er gaat pas iets naar bunq als iemand klikt. De knop van bunq zelf bevat een trackingcode, dus die gebruiken we niet. */
+function donatieHTML() {
+  const link = (pad, tekst) => `<a class="btn" href="${DONATIE_LINK}${pad}" target="_blank" rel="noopener noreferrer">${tekst}</a>`;
+  return `<section class="doneren"><h2>${esc(NAAM)} steunen</h2>
+    <p>${esc(NAAM)} is gratis te gebruiken. Maar mocht je het waarderen, dan wordt een kleine donatie erg op prijs gesteld.</p>
+    <img src="iconen/bunq.svg" alt="bunq" width="87" height="35">
+    <div class="bedragen">${DONATIE_BEDRAGEN.map(b => link('/' + b, '€ ' + b)).join('')}${link('', 'Ander bedrag')}</div>
+    <small>Je betaalt op de beveiligde pagina van bunq: <b>${DONATIE_LINK.replace('https://', '')}</b>. Bijvoorbeeld met iDEAL | Wero.</small></section>`;
+}
+
 /* ---------- 4. overzicht ---------- */
 function toonOverzicht(wie, account, kinderen) {
   const hier = S.profile && !kinderen.some(k => k.id === S.id);
@@ -215,6 +227,7 @@ function toonOverzicht(wie, account, kinderen) {
     ${kinderen.length ? `<ul class="kinderen">${kinderen.map(k => `<li><a href="#/account/kind/${k.id}"><span class="emoji">${esc(k.avatar)}</span><span><b>${esc(k.naam)}</b><small>Groep ${k.groep}${k.id === S.id ? ' · oefent op dit apparaat' : ''}</small></span><span class="wijzig">Wijzigen</span></a></li>`).join('')}</ul>`
       : '<p class="muted">Er staan nog geen kinderen in je account.</p>'}
     ${kinderen.length < 10 ? '<a class="btn" href="#/account/nieuw">+ Kind toevoegen</a>' : ''}
+    ${donatieHTML()}
     <hr><p class="small muted">Ingelogd als ${esc(wie.email)}</p>
     <div class="row"><a class="btn" href="#/account/pincode">Pincode wijzigen</a><button class="btn" id="uit">Uitloggen</button></div>`);
   if (hier) formulier('#over', async () => {

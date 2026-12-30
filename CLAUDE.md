@@ -92,7 +92,6 @@ tools/server.mjs      npm start → http://localhost:8000
 7. Accounts: wat we versturen past bij de database, foutmeldingen zijn begrijpelijk.
 
 ### Nog open
-- **Lettermint** moet het account nog goedkeuren. Tot die tijd komen inlogcodes alleen aan bij Maarten zelf. Controleren vóór de lancering van accounts.
 - **Mail ontvangen op @rekenjerot.nl werkt niet:** het MX-record wijst naar `@`, en dat is GitHub Pages, geen mailserver. Versturen (via Lettermint) werkt wel. Oplossen als er een contactadres komt, bijvoorbeeld voor de privacyverklaring (stap 2e).
 - **Supabase zet een gratis project in slaap na een week zonder gebruik.** Wakker maken: dashboard → project → Restore. Vóór de lancering bedenken hoe productie wakker blijft.
 - **Stap 2c nog niet live zetten op rekenjerot.nl.** De voortgang wordt één keer naar het account gekopieerd; bijwerken tussen apparaten komt pas in stap 2d. De melding aan het kind belooft dat wel al.
@@ -141,7 +140,7 @@ tools/server.mjs      npm start → http://localhost:8000
 - **Oefeningen klaarzetten (optioneel):** de ouder kan oefeningen of hele methodeblokken klaarzetten. Die verschijnen bij het kind in een aparte sectie "Oefeningen van [naam ouder]". Het kind blijft daarnaast vrij oefenen; de ouder hoeft niets klaar te zetten. Een oefensessie is in de code al een lijst oefening-ID's, dus bouw hierop voort.
 
 ### Overig
-- **Donaties:** nog niet besloten. Reserveer een plek in de ouderomgeving en op de ouderpagina, maar bouw nog niets. Donatieknoppen komen **nooit** in het deel dat het kind ziet.
+- **Donaties:** via `https://bunq.me/rekenjerot`, alleen in de omgeving voor ouders en verzorgers (`#/account`, achter de pincode). Donatieknoppen komen **nooit** in het deel dat het kind ziet, ook niet op `#/ouders`, want daar kan een kind zo heen. Link en bedragen staan in `js/config.js`. De officiële bunq-knop gebruiken we niet: die bevat een trackingcode. De betaalpagina in de app tonen kan niet; bunq staat dat niet toe.
 - **Leerkrachtomgeving:** komt later. Houd er in het datamodel rekening mee dat het later kan, maar bouw het niet.
 - **Spellen:** later meer korte rekenspelletjes, in dezelfde stijl als de huidige.
 
@@ -211,3 +210,5 @@ Meer korte rekenspelletjes en oefenvormen. Later eventueel de leerkrachtomgeving
   - Er gaat pas voortgang naar de server als de ouder of verzorger op "Bewaren in mijn account" tikt. Uitloggen wist niets op het apparaat.
   - Het Supabase-programma laadt pas als iemand `#/account` opent. Zonder account gaat er niets naar de server.
   - Melding "Wil je je sterren bewaren?" op het startscherm: na 5 keer oefenen, na "Later" pas weer na 7 dagen (`js/config.js`).
+  - Donatieblok met bunq-logo in het overzicht voor ouders en verzorgers. Groep 1 en 2 hebben een eigen kleur (`--g1`, `--g2`); eerst werden die knoppen wit.
+  - Lettermint heeft het account goedgekeurd: inlogcodes komen nu bij iedereen aan.
